@@ -6,11 +6,11 @@ export const metadata = {
   title: 'SafeSafe · הכספת לכל עסקה בין אנשים',
   description: 'קונים מאנשים, סומכים על הכספת. הקונה משלם ל-SafeSafe, והכסף עובר למוכר רק כשהקונה מאשר שקיבל: יד שנייה, רכבים, בעלי מקצוע, הזמנות וכרטיסים.',
 };
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0D0E18', viewportFit: 'cover', ...(APP ? { maximumScale: 1, userScalable: false } : {}) };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#FFFFFF', viewportFit: 'cover', ...(APP ? { maximumScale: 1, userScalable: false } : {}) };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="he" dir="rtl" data-theme="dark" className={APP ? 'app' : undefined}>
+    <html lang="he" dir="rtl" data-theme="green" className={APP ? 'app' : undefined}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

@@ -651,3 +651,31 @@ html.app .toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
 .deal-form{display:grid;gap:14px;max-width:560px;background:var(--card);border:1px solid var(--rule);border-radius:22px;padding:26px}
 .deal-form .row2{gap:12px}
 .deal-note{display:flex;gap:10px;align-items:center;background:var(--paper-2);border-radius:14px;padding:12px 14px;color:var(--ink-2);font-size:14px}
+
+/* ===== green theme (inspired by an Israeli bank green; SafeSafe's own brand) ===== */
+:root[data-theme="green"]{
+  --paper:#F6F7F6; --paper-2:#EEF1EF; --card:#FFFFFF; --ink:#2B2F36; --ink-2:#5B6068; --ink-3:#9097A0;
+  --rule:#E3E7E4; --rule-2:#EEF1EF; --vault:#00A661; --vault-2:#00804A; --vault-soft:#E3F6EC;
+  --signal:#45DF86; --signal-soft:#E3F8EC; --warn:#9A5B00; --warn-soft:#F7EBD3; --bad:#D92D4A; --bad-soft:#FCE3E7;
+  color-scheme:light}
+:root[data-theme="green"] body{background:var(--paper)}
+:root[data-theme="green"] h1,:root[data-theme="green"] h2{color:#08743C}
+:root[data-theme="green"] h1 em,:root[data-theme="green"] h2 em{color:var(--vault)}
+:root[data-theme="green"] .ledger{background:#08743C}
+:root[data-theme="green"] .top{background:#fff;color:var(--ink);border-bottom:1px solid var(--rule);box-shadow:0 8px 24px -18px rgba(0,60,30,.35)}
+:root[data-theme="green"] .top .brand-word{color:#08743C}
+:root[data-theme="green"] .top .brand-word i{color:var(--vault)}
+:root[data-theme="green"] .nav a{color:var(--ink-2)}
+:root[data-theme="green"] .nav a:hover,:root[data-theme="green"] .nav a[aria-current="page"]{color:var(--ink);border-color:var(--vault)}
+:root[data-theme="green"] .top .who-login,:root[data-theme="green"] .bell{color:var(--ink)}
+:root[data-theme="green"] .bell:hover{background:var(--paper-2)}
+:root[data-theme="green"] .bell-n{background:var(--vault);color:#fff;box-shadow:0 0 0 2px #fff}
+:root[data-theme="green"] .top .btn-sell{background:var(--vault);border-color:var(--vault);color:#fff}
+:root[data-theme="green"] .top .btn-sell:hover{background:var(--vault-2);border-color:var(--vault-2)}
+:root[data-theme="green"] .top .mark rect{fill:var(--vault)}
+:root[data-theme="green"] .top .mark circle:first-of-type,:root[data-theme="green"] .top .mark line{stroke:#fff}
+:root[data-theme="green"] .top .mark line:last-of-type{stroke:var(--signal)}
+:root[data-theme="green"] .top .mark circle:last-of-type{fill:#fff}
+:root[data-theme="green"] .top .avatar{background:var(--vault);color:#fff}
+:root[data-theme="green"] .h3-kick{background:var(--vault-soft);color:#08743C}
+:root[data-theme="green"] .kicker{color:var(--vault-2)}
