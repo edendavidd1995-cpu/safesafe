@@ -12,7 +12,7 @@ export default function Home() {
       {/* hero: the vault at night */}
       <section className="wrap nv-hero">
         <span className="h3-kick">לעסקאות עם אנשים שלא מכירים מהאינטרנט</span>
-        <h1>הכסף שלכם <em>נעול בכספת</em><br />עד שהעסקה נסגרת.</h1>
+        <h1>בטוח שזה <em>בטוח</em>.</h1>
         <p>לא מכירים את הצד השני? לא צריך. SafeSafe מחזיקה את הכסף ומשחררת אותו רק כשכולם מאשרים.</p>
         <div className="lp-cta">
           <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
