@@ -748,3 +748,42 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}fieldset legend{font-w
 .dt-photo{display:flex;gap:14px;align-items:center}
 @media (max-width:900px){.nd-grid,.vd-grid{grid-template-columns:1fr}.nd-sum{position:static}.vd-rail{grid-template-columns:repeat(5,minmax(0,1fr))}.vd-rail li{flex-direction:column;font-size:12px;padding:8px 4px;text-align:center}}
 @media (max-width:560px){.vd-terms{grid-template-columns:1fr}.vrow{grid-template-columns:auto 1fr auto}.vrow>b{grid-column:2}.pay-grid{grid-template-columns:1fr}}
+
+/* ===== personal area (app style) ===== */
+.vh{display:grid;gap:18px}
+.vh-bal{background:linear-gradient(135deg,var(--vault),#08743C);color:#fff;border-radius:26px;padding:24px 26px;display:grid;gap:2px}
+.vh-hi{font-weight:700;font-size:18px;margin-bottom:8px}
+.vh-bal small{opacity:.88}.vh-bal>b{font-size:clamp(38px,5vw,52px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.vh-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.vh-acts a{background:rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:700;font-size:14px;border-radius:12px;padding:9px 14px}
+.vh-acts a.w{background:#fff;color:#08743C}
+.vh-grid{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+.vh-col{display:grid;gap:14px;min-width:0}
+.vh-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.vh-h h2{font-size:20px}
+.vh-todo{background:#FFFBF4;border:1px solid #F0C98F;border-radius:20px;padding:16px 18px;display:grid;gap:10px}
+.vh-todo h2{font-size:18px}
+.vh-todo-row{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-size:15px;padding:6px 0;border-top:1px solid #F3DDB8}
+.vh-todo-row:first-of-type{border-top:0}
+.vh-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.vc{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:14px 16px;display:grid;gap:10px;text-decoration:none;color:var(--ink)}
+.vc:hover{border-color:var(--vault)}
+.vc-top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.vc-top small{display:block;color:var(--ink-3);font-size:13px}.vc-top>b{font-size:17px}
+.vc-ic{width:40px;height:40px;border-radius:12px;background:var(--paper-2);display:grid;place-items:center;font-size:18px;flex:none}
+.vc-mid{display:flex;justify-content:space-between;align-items:center;gap:8px}.vc-mid small{color:var(--ink-3);font-size:12px}
+.vc-bar{height:7px;border-radius:9px;background:var(--paper-2);overflow:hidden}.vc-bar i{display:block;height:100%;background:var(--vault);border-radius:9px}
+.vh-box{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:18px}.vh-box h2{font-size:18px;margin-bottom:10px}
+.vh-feed{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.vh-feed li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}
+.vh-feed li>span{width:30px;height:30px;border-radius:9px;background:var(--vault-soft);color:var(--vault-2);display:grid;place-items:center;font-size:13px}
+.vh-feed b{font-size:14px;font-weight:600;display:block}.vh-feed small{color:var(--ink-3);font-size:12px}
+.vh-filter{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 16px}
+.vh-filter button{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink-2)}
+.vh-filter button[aria-pressed="true"]{background:var(--vault-soft);border-color:var(--vault);color:var(--vault-2)}
+.vh-tx{display:grid;gap:8px}
+.vh-txr{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.vh-txr small{display:block;color:var(--ink-3);font-size:13px}.vh-txr .num{font-size:16px}.vh-txr .pos{color:#08743C}
+.vd-bal{background:linear-gradient(135deg,var(--vault),#08743C)}
+@media (max-width:900px){.vh-grid{grid-template-columns:1fr}}
+
+.btn-sell{white-space:nowrap}

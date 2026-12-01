@@ -9,15 +9,16 @@ import { Loading, Empty, Glyph } from '@/components/Bits';
 import { IdUpload } from '@/components/IdUpload';
 import { PhoneVerify } from '@/components/PhoneVerify';
 import { Details } from '@/components/Details';
+import { VaultHome, VaultList, Activity } from '@/components/VaultHome';
 import { unregisterPush, APP, biometry, lockEnabled, setLockEnabled, unlock } from '@/lib/native';
 
-const TABS = [['vaults', 'הכספות שלי'], ['overview', 'סקירה'], ['notifications', 'התראות'], ['listings', 'המודעות שלי'], ['buys', 'הרכישות שלי'], ['sales', 'המכירות שלי'], ['wallet', 'ארנק'], ['profile', 'פרופיל ואימות'], ['support', 'צ׳אט תמיכה']];
+const TABS = [['home', 'בית'], ['vaults', 'הכספות שלי'], ['activity', 'פעולות ותנועות'], ['notifications', 'התראות'], ['profile', 'חשבון ואימות'], ['support', 'צ׳אט תמיכה']];
 
 export default function Page() { return <Suspense fallback={<Loading />}><Me /></Suspense>; }
 
 function Me() {
   const { user, profile, priv, toast, unread } = useApp();
-  const tab = useSearchParams().get('tab') || 'vaults';
+  const tab = useSearchParams().get('tab') || 'home';
   const router = useRouter();
   const [d, setD] = useState(null);
 
@@ -44,13 +45,15 @@ function Me() {
   return (
     <div className="wrap dash">
       <nav className="side" aria-label="אזור אישי">
-        <div className="me-id"><span className="avatar lg">{initials(profile.display_name)}</span><div><b>{profile.display_name}</b><small dir="ltr">{priv?.email}</small></div></div>
+        <div className="me-id"><span className="avatar lg">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : initials(profile.display_name)}</span><div><b>{profile.display_name}</b><small dir="ltr">{priv?.email}</small></div></div>
         {TABS.map(([k, t]) => <Link key={k} href={`/me/?tab=${k}`} aria-current={tab === k ? 'page' : undefined}><span>{t}</span>{count[k] ? <span className={`pill ${k === 'overview' ? 'hot' : ''}`}>{count[k]}</span> : null}</Link>)}
         <button onClick={logout}>התנתקות</button>
       </nav>
       <div className="dash-main">
         {needsOnboarding(profile) && <div className="banner" style={{ marginBottom: 16 }}><span><b>החשבון עוד לא מאומת.</b> צריך לאמת טלפון ותעודת זהות לפני שסוגרים עסקה.</span><Link href="/onboarding/" className="btn vault sm">להשלמת האימות</Link></div>}
-        {tab === 'vaults' && <Vaults />}
+        {tab === 'home' && <VaultHome />}
+        {tab === 'vaults' && <VaultList />}
+        {tab === 'activity' && <Activity />}
         {tab === 'overview' && <Overview d={d} todos={todos} profile={profile} />}
         {tab === 'listings' && <Listings d={d} reload={load} />}
         {tab === 'buys' && <Orders list={d.buys} role="buyer" />}

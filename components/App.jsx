@@ -119,9 +119,9 @@ export function Footer() {
       <div className="wrap foot-in">
         <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הכספת לכל עסקה בין אנשים. הכסף מחכה באמצע עד שהקונה מאשר שקיבל.</p></div></div>
         <div className="foot-cols">
-          <div><h4>קונים</h4><Link href="/search/">כל הפריטים</Link><Link href="/trust/">הגנת קונה</Link><Link href="/me/?tab=buys">הרכישות שלי</Link></div>
-          <div><h4>מוכרים</h4><Link href="/sell/">פרסום פריט</Link><Link href="/trust/#rules">כללי פרסום</Link><Link href="/me/?tab=wallet">ארנק</Link></div>
-          <div><h4>עזרה</h4><Link href="/me/?tab=support">צ׳אט תמיכה</Link><Link href="/trust/#faq">שאלות נפוצות</Link><Link href="/trust/#disputes">מחלוקות והחזרים</Link></div>
+          <div><h4>עסקאות</h4><Link href="/deal/">עסקה חדשה</Link><Link href="/join/">הצטרפות עם קוד</Link><Link href="/me/?tab=vaults">הכספות שלי</Link></div>
+          <div><h4>החשבון</h4><Link href="/me/">האזור האישי</Link><Link href="/me/?tab=activity">פעולות ותנועות</Link><Link href="/me/?tab=profile">חשבון ואימות</Link></div>
+          <div><h4>עזרה</h4><Link href="/#how">איך זה עובד</Link><Link href="/trust/#faq">שאלות נפוצות</Link><Link href="/me/?tab=support">צ׳אט תמיכה</Link></div>
           <div><h4>מידע משפטי</h4><Link href="/terms/">תקנון</Link><Link href="/privacy/">מדיניות פרטיות</Link><Link href="/accessibility/">הצהרת נגישות</Link></div>
         </div>
       </div>
