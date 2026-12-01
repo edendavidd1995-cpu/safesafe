@@ -82,7 +82,7 @@ export function Header() {
           <span className="sep" aria-hidden="true">/</span>
           <span>עסקאות שהושלמו <b className="mono">{stats ? num(stats.completed) : '—'}</b></span>
           <span className="sep hide-sm" aria-hidden="true">/</span>
-          <span className="hide-sm">הכסף עובר למוכר רק אחרי שהשתמשתם</span>
+          <span className="hide-sm">הכסף עובר למוכר רק אחרי שהקונה קיבל</span>
           <span className="ledger-demo">גרסת הדגמה · התשלום מדומה</span>
         </div>
       </div>}
@@ -90,12 +90,12 @@ export function Header() {
         <div className="wrap top-in">
           <Link href="/" className="brand" aria-label="SafeSafe, דף הבית"><Mark /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></Link>
           <nav className="nav" aria-label="ראשי">
-            <Link href="/search/" aria-current={on('/search')}>כל הפריטים</Link>
-            <Link href="/trust/" aria-current={on('/trust')}>איך מוגנים</Link>
+            <Link href="/trust/" aria-current={on('/trust')}>איך זה עובד</Link>
+            <Link href="/search/" aria-current={on('/search')}>לוח הזמנות וכרטיסים</Link>
             {isAdmin && <Link href="/admin/" aria-current={on('/admin')} className="nav-admin">ניהול</Link>}
           </nav>
           <div className="top-end">
-            {!APP && <Link href="/sell/" className="btn btn-sell">מכירה</Link>}
+            {!APP && <Link href="/deal/" className="btn btn-sell"><span className="hide-sm">פתיחת</span>עסקה בטוחה</Link>}
             {user === null || user === undefined
               ? <Link href="/login/" className="who-login">כניסה</Link>
               : <>
@@ -117,7 +117,7 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap foot-in">
-        <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הזמנות וכרטיסים שמישהו לא יכול לנצל, בהגנה מלאה עד שהשתמשתם.</p></div></div>
+        <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הכספת לכל עסקה בין אנשים. הכסף מחכה באמצע עד שהקונה מאשר שקיבל.</p></div></div>
         <div className="foot-cols">
           <div><h4>קונים</h4><Link href="/search/">כל הפריטים</Link><Link href="/trust/">הגנת קונה</Link><Link href="/me/?tab=buys">הרכישות שלי</Link></div>
           <div><h4>מוכרים</h4><Link href="/sell/">פרסום פריט</Link><Link href="/trust/#rules">כללי פרסום</Link><Link href="/me/?tab=wallet">ארנק</Link></div>

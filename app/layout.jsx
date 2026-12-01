@@ -3,8 +3,8 @@ import { AppProvider, Header, Footer } from '@/components/App';
 import { APP } from '@/lib/native';
 
 export const metadata = {
-  title: 'SafeSafe · הזמנות וכרטיסים ביד שנייה, בהגנה מלאה',
-  description: 'קונים ומוכרים הזמנות מלון, חופשות וכרטיסים שאי אפשר לנצל. הכסף נשמר בנאמנות ומשתחרר למוכר רק אחרי שהשתמשתם.',
+  title: 'SafeSafe · הכספת לכל עסקה בין אנשים',
+  description: 'קונים מאנשים, סומכים על הכספת. הקונה משלם ל-SafeSafe, והכסף עובר למוכר רק כשהקונה מאשר שקיבל: יד שנייה, רכבים, בעלי מקצוע, הזמנות וכרטיסים.',
 };
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#5B3DF5', viewportFit: 'cover', ...(APP ? { maximumScale: 1, userScalable: false } : {}) };
 

@@ -6,7 +6,7 @@ import { sb } from '@/lib/supabase';
 import { CATS, CAT_KEYS, ils, num, feeSplit, SELLER_COLS, dShort } from '@/lib/util';
 
 import { useApp } from '@/components/App';
-import { Ticket, Glyph, Guilloche, Loading, AppIcon, CAT_HUE } from '@/components/Bits';
+import { Ticket, Guilloche, Loading, AppIcon, CAT_HUE, DEAL_CATS, DealIcon, Mark } from '@/components/Bits';
 
 export default function Home() {
   const { stats, settings } = useApp();
@@ -32,27 +32,34 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
-        <div className="wrap hero-grid">
+      <section className="hero h3">
+        <div className="wrap h3-grid">
           <div>
-            <h1>קונים מאנשים.<br />סומכים על <em>הכספת</em>.</h1>
-            <p className="hero-sub">הזמנות מלון, חופשות וכרטיסים שמישהו כבר לא יכול לנצל, בהנחה אמיתית. התשלום נכנס לנאמנות ויוצא למוכר רק אחרי שעשיתם צ׳ק-אין או נכנסתם לאירוע.</p>
-            <form className="search" onSubmit={go} role="search">
-              <input type="search" placeholder="עיר, מלון, הופעה, קבוצה…" value={q} onChange={e => setQ(e.target.value)} aria-label="חיפוש" />
-              <button className="btn signal" type="submit">חיפוש</button>
-            </form>
-            <div className="hero-proof">
-              <span><Check />כל מוכר מאמת תעודה מזהה</span>
-              <span><Check />כל מסמך נבדק ידנית</span>
-              <span><Check />החזר מלא אם לא נכנסתם</span>
+            <span className="h3-kick">כמו אפליקציית תשלומים, רק עם כספת</span>
+            <h1>שולחים כסף.<br />הוא <em>מחכה בכספת</em><br />עד שמקבלים.</h1>
+            <p className="hero-sub">הקונה משלם ל-SafeSafe, והכסף עובר למוכר רק כשהקונה מאשר שקיבל. יד שנייה, רכב, בעל מקצוע או הזמנה למלון, באותה אפליקציה.</p>
+            <div className="h3-cta">
+              <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
+              <Link href="#now" className="btn lg ghost">לוח הזמנות וכרטיסים</Link>
+            </div>
+            <div className="h3-chips">
+              {DEAL_CATS.map(c => (
+                <Link key={c.k} href={c.live ? '#now' : '/deal/'} className="h3-chip">
+                  <DealIcon icon={c.icon} h={c.h} size={28} />{c.he}{!c.live && <small>בקרוב</small>}
+                </Link>
+              ))}
             </div>
           </div>
-          <MoneyFlow />
+          <PhoneDemo />
         </div>
       </section>
 
       <section className="section wrap" aria-labelledby="now">
-        <div className="section-head"><div><span className="kicker">מתעדכן בזמן אמת</span><h2 id="now">מה מוכרים עכשיו</h2></div><Link href="/search/" className="btn ghost sm">כל הפריטים</Link></div>
+        <div className="section-head"><div><span className="kicker">קטגוריה פעילה · מתעדכן בזמן אמת</span><h2 id="now">לוח הזמנות וכרטיסים</h2><p className="muted" style={{ marginTop: 8, maxWidth: '56ch' }}>הזמנות מלון, חופשות וכרטיסים שמישהו כבר לא יכול לנצל. הכסף יוצא למוכר רק אחרי שעשיתם צ׳ק-אין או נכנסתם לאירוע.</p></div><Link href="/search/" className="btn ghost sm">כל הפריטים</Link></div>
+        <form className="search" onSubmit={go} role="search" style={{ marginTop: 0, marginBottom: 20, maxWidth: 640 }}>
+          <input type="search" placeholder="עיר, מלון, הופעה, קבוצה…" value={q} onChange={e => setQ(e.target.value)} aria-label="חיפוש בלוח" />
+          <button className="btn signal" type="submit">חיפוש</button>
+        </form>
         {items === null ? <Loading /> : (
           <div className="acc">
             {CAT_KEYS.map(k => {
@@ -84,10 +91,10 @@ export default function Home() {
         <div className="section-head"><div><span className="kicker">ההתחייבויות שלנו</span><h2 id="pledges">לא צריך לסמוך על המוכר.<br />צריך לסמוך על השיטה.</h2></div><Link href="/trust/" className="btn ghost sm">איך זה עובד בפירוט</Link></div>
         <div className="pledges">
           {[
-            ['הכסף לא זז לפני שהשתמשתם', 'התשלום מוחזק בנאמנות אצל ספק סליקה מורשה. המוכר מקבל אותו רק 24 שעות אחרי הצ׳ק-אין או האירוע.'],
+            ['הכסף לא זז לפני שקיבלתם', 'התשלום מוחזק בנאמנות אצל ספק סליקה מורשה. המוכר מקבל אותו רק אחרי שאישרתם שקיבלתם את מה ששילמתם עליו.'],
             ['כל מוכר הוא אדם מזוהה', 'תעודה מזהה, טלפון מאומת וחשבון בנק על אותו שם. בלי זה אי אפשר לפרסם או לקבל כסף.'],
             ['כל מסמך נבדק ומושווה', 'הצוות בודק את אישור ההזמנה, והמערכת משווה כל קובץ לכל מה שהועלה אי פעם, כדי לתפוס כפילויות.'],
-            ['פריט אחד, קונה אחד', 'ברגע התשלום הפריט ננעל במסד הנתונים. אי אפשר למכור את אותה הזמנה פעמיים.'],
+            ['עסקה אחת, קונה אחד', 'ברגע התשלום העסקה ננעלת במערכת. אי אפשר למכור את אותו דבר פעמיים.'],
             ['בעיה? הכסף קופא', 'כל צד יכול לדווח. הכסף מוקפא עד שהצוות מכריע, וכל הכרעה נשלחת לשני הצדדים עם נימוק.'],
             ['כל פעולה נרשמת', 'היסטוריה מלאה של כל עסקה, עם שעה ומי ביצע. שקוף לקונה, למוכר ולצוות.'],
           ].map(([h, p], i) => <div className="pledge" key={i}><span className="n">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></div>)}
@@ -138,20 +145,29 @@ export default function Home() {
   );
 }
 
-function Check() { return <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
-
-function MoneyFlow() {
+// Illustration of the app: deals waiting in the vault (demo content).
+function PhoneDemo() {
+  const rows = [
+    { icon: 'bag', h: 212, t: 'אייפון 15 פרו', s: 'ממתין לאישור שלך', tone: 'vault', a: 2900 },
+    { icon: 'tool', h: 28, t: 'שיפוץ מטבח, שלב 1', s: 'הכסף נעול', tone: 'warn', a: 1300 },
+    { icon: 'ticket', h: 330, t: 'מלון אלמוג ביי', s: 'הושלם', tone: 'ok', a: 3150 },
+  ];
   return (
-    <aside className="flow" aria-label="איך הכסף זז בעסקה">
-      <div className="flow-title"><b>מסלול הכסף</b><span className="kicker" style={{ margin: 0 }}>דוגמה · מלון באילת</span></div>
-      <div className="flow-steps">
-        <span className="flow-line" aria-hidden="true" />
-        <span className="coin" aria-hidden="true"><i>₪</i></span>
-        <div className="fs first"><span className="fs-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9.5h19" strokeWidth="2.4" /><path d="M6 15h4M13 15h2" /></svg></span><div><b>משלמים</b><small>בכרטיס אשראי, דרך האתר. לא למוכר.</small></div><span className="amt">{ils(3150)}</span></div>
-        <div className="fs vaultrow"><span className="vdoor"><span className="vdoor-glow" /><svg viewBox="0 0 200 200" width="92" height="92" fill="none" stroke="currentColor" aria-hidden="true"><rect x="6" y="6" width="188" height="188" rx="22" strokeWidth="5" /><rect x="20" y="20" width="160" height="160" rx="14" strokeWidth="2" /><circle cx="100" cy="100" r="62" strokeWidth="5" /><circle cx="100" cy="100" r="48" strokeWidth="2" strokeDasharray="3 5" /><g className="vwheel" strokeWidth="6" strokeLinecap="round"><circle cx="100" cy="100" r="14" strokeWidth="5" /><line x1="100" y1="86" x2="100" y2="50" /><line x1="100" y1="114" x2="100" y2="150" /><line x1="86" y1="100" x2="50" y2="100" /><line x1="114" y1="100" x2="150" y2="100" /><circle cx="100" cy="48" r="6" fill="currentColor" /><circle cx="100" cy="152" r="6" fill="currentColor" /><circle cx="48" cy="100" r="6" fill="currentColor" /><circle cx="152" cy="100" r="6" fill="currentColor" /></g><rect x="186" y="44" width="10" height="28" rx="3" fill="currentColor" /><rect x="186" y="128" width="10" height="28" rx="3" fill="currentColor" /></svg></span><div><b>הכסף בכספת</b><small>המוכר מעביר את ההזמנה לשמכם. אנחנו מאמתים מול המלון.</small></div><span className="pill-anim lock">נעול 🔒</span></div>
-        <div className="fs last"><span className="fs-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-6h6v6" /></svg></span><div><b>צ׳ק-אין + 24 שעות</b><small>הכול תקין? הכסף עובר למוכר.</small><span className="pill-anim ok">✓ הקונה אישר</span></div><span className="amt">{ils(3150)}</span></div>
+    <figure className="phone" aria-label="דוגמה: עסקאות שמחכות בכספת באפליקציה">
+      <div className="phone-in">
+        <div className="phone-top">
+          <div className="phone-bar"><span className="phone-brand"><Mark size={22} /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></span><small>דוגמה</small></div>
+          <small className="phone-lbl">מוחזק בכספת עבורך</small>
+          <b className="phone-sum num">{ils(4200)}</b>
+          <div className="phone-acts"><span>+ עסקה חדשה</span><span>קישור לתשלום</span></div>
+        </div>
+        <div className="phone-list">
+          {rows.map(r => (
+            <div className="phone-row" key={r.t}><DealIcon icon={r.icon} h={r.h} size={38} /><div><b>{r.t}</b><small className={`t-${r.tone}`}>{r.s}</small></div><b className="num">{ils(r.a)}</b></div>
+          ))}
+          <div className="phone-ask"><b>האייפון הגיע?</b> בדקו אותו ואשרו. רק אז הכסף עובר למוכר.<div><span className="pa-ok">קיבלתי, לשחרר</span><span className="pa-no">יש בעיה</span></div></div>
+        </div>
       </div>
-      <div className="flow-foot"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l6 3v4c0 3.5-2.6 6.3-6 7-3.4-.7-6-3.5-6-7V4z" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>לא נתנו לכם להיכנס? כל הסכום חוזר אליכם.</div>
-    </aside>
+    </figure>
   );
 }

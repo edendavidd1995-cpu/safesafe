@@ -123,3 +123,29 @@ export function Empty({ children }) { return <div className="empty">{children}</
 export function Field({ label, hint, children, id }) {
   return <div className="field"><label htmlFor={id}>{label}</label>{children}{hint && <small className="hint">{hint}</small>}</div>;
 }
+
+// ---- "vault for every deal" categories (new model) ----
+const DI = {
+  bag: <><path d="M6 8h12l-1 12H7z" /><path d="M9 8a3 3 0 0 1 6 0" /></>,
+  car: <><path d="M4 15l1.6-5A2 2 0 0 1 7.5 8.6h9a2 2 0 0 1 1.9 1.4L20 15v3h-2.5M4 15v3h2.5M4 15h16" /><circle cx="7.5" cy="18" r="1.6" /><circle cx="16.5" cy="18" r="1.6" /></>,
+  tool: <path d="M14.5 5.5a4 4 0 0 0 4.9 5L12 18a2.1 2.1 0 0 1-3-3l7.5-7.4a4 4 0 0 0-2-2.1z" />,
+  home: <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-5v-5h-4v5H5a1 1 0 0 1-1-1z" />,
+  ticket: <><path d="M4 10a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V6H4z" /><path d="M14 8v10" strokeDasharray="2 2" /></>,
+  web: <><rect x="3.5" y="5" width="17" height="11" rx="2" /><path d="M2 19h20" /></>,
+  lock: <><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></>,
+};
+export const DEAL_CATS = [
+  { k: 'used', icon: 'bag', he: 'יד שנייה', d: 'טלפונים, ריהוט, אופניים', h: 212 },
+  { k: 'car', icon: 'car', he: 'רכבים', d: 'קנייה ממוכר פרטי', h: 262 },
+  { k: 'pro', icon: 'tool', he: 'בעלי מקצוע', d: 'שיפוץ, הובלה, פרילנס', h: 28 },
+  { k: 'home', icon: 'home', he: 'דירות ופיקדונות', d: 'דמי קדימה, פיקדון שכירות', h: 145 },
+  { k: 'bookings', icon: 'ticket', he: 'הזמנות וכרטיסים', d: 'מלונות, חופשות, הופעות', h: 330, live: true },
+  { k: 'online', icon: 'web', he: 'קניות ברשת', d: 'מוכרים מאינסטגרם ופייסבוק', h: 190 },
+];
+export function DealIcon({ icon, h = 250, size = 44 }) {
+  return (
+    <span className="appicon" style={{ '--h': h, width: size, height: size }}>
+      <svg width={Math.round(size * .52)} height={Math.round(size * .52)} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{DI[icon]}</svg>
+    </span>
+  );
+}
