@@ -1,41 +1,34 @@
 'use client';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ils, num } from '@/lib/util';
 import { useApp } from '@/components/App';
-import { DealIcon, Mark } from '@/components/Bits';
 
 // Landing page: SafeSafe = the vault for deals between people who met online.
 export default function Home() {
   const { stats } = useApp();
   return (
     <>
-      {/* hero */}
-      <section className="lp-hero">
-        <div className="wrap lp-hero-in">
-          <span className="h3-kick">לעסקאות עם אנשים שלא מכירים מהאינטרנט</span>
-          <h1>פשוט לסגור עסקה.<br /><em>בלי לפחד.</em></h1>
-          <p>מצאתם משהו ביד2, בפייסבוק או באינסטגרם? משלמים לכספת של SafeSafe, והכסף עובר למוכר רק כשקיבלתם בדיוק את מה ששילמתם עליו.</p>
-          <div className="lp-cta">
-            <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
-            <Link href="#how" className="btn lg ghost">איך זה עובד</Link>
-          </div>
-          <div className="lp-stores" aria-label="האפליקציה בקרוב">
-            <span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9s-2-.9-3.3-.9C6.1 7 4.5 8 3.6 9.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6s1.8-.8 3.3-.8 2 .8 3.3.8 2.2-1.3 3-2.5c1-1.4 1.3-2.7 1.4-2.8-.1 0-2.7-1-2.7-4.5zM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.7.7-1.2 1.9-1.1 3.1 1.2.1 2.3-.6 3-1.4z" /></svg>App Store<small>בקרוב</small></span>
-            <span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2.5l11.2 9.5L4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1zm12.6 10.7l2.9 1.7c.9.5.9 1.6 0 2.1l-3 1.7-3.1-2.7 3.2-2.8zM15.2 12L5.4 2l11.2 6.4-1.4 3.6zm0 0l1.4 3.6L5.4 22l9.8-10z" /></svg>Google Play<small>בקרוב</small></span>
-          </div>
-          <PhoneDemo />
+      {/* hero: the vault at night */}
+      <section className="wrap nv-hero">
+        <span className="h3-kick">לעסקאות עם אנשים שלא מכירים מהאינטרנט</span>
+        <h1>הכסף שלכם <em>נעול בכספת</em><br />עד שהעסקה נסגרת.</h1>
+        <p>לא מכירים את הצד השני? לא צריך. SafeSafe מחזיקה את הכסף ומשחררת אותו רק כשכולם מאשרים.</p>
+        <div className="lp-cta">
+          <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
+          <Link href="#how" className="btn lg ghost">איך זה עובד</Link>
         </div>
+        <VaultDial />
       </section>
 
-      {/* tiles */}
-      <section className="wrap lp-tiles" aria-label="מה אפשר לעשות">
+      {/* what protects you */}
+      <section className="wrap nv-feat" aria-label="למה זה בטוח">
         {[
-          ['bag', 252, 'קונים מאדם זר', 'משלמים לכספת, לא למוכר. הכסף לא הולך לאיבוד.'],
-          ['lock', 212, 'מוכרים לאדם זר', 'רואים שהכסף כבר מחכה, ומוסרים בראש שקט.'],
-          ['web', 190, 'קישור לתשלום בטוח', 'שולחים קישור בוואטסאפ, והקונה משלם לכספת.'],
-          ['tool', 28, 'בעיה? הכסף קופא', 'אחד הצדדים מדווח, והצוות שלנו מכריע.'],
-        ].map(([i, h, t, d]) => (
-          <div className="lp-tile" key={t}><DealIcon icon={i} h={h} size={52} /><b>{t}</b><span>{d}</span></div>
+          [I.shield, 'אף אחד לא נוגע בכסף', 'גם לא אנחנו. הכסף זז רק לפי התנאים ששני הצדדים אישרו מראש.'],
+          [I.user, 'כל משתמש מאומת', 'טלפון, תעודת זהות וסלפי עם התעודה. יודעים בדיוק עם מי סוגרים.'],
+          [I.flag, 'מחלוקת? יש מי שמכריע', 'צוות SafeSafe בודק את הראיות ומחליט אם לשחרר את הכסף או להחזיר אותו.'],
+        ].map(([d, t, p]) => (
+          <div className="nv-f" key={t}><Ico d={d} size={30} sw={1.6} /><b>{t}</b><p>{p}</p></div>
         ))}
       </section>
 
@@ -131,29 +124,45 @@ function VaultArt() {
   );
 }
 
-// Illustration of the app: deals waiting in the vault (demo content).
-function PhoneDemo() {
-  const rows = [
-    { icon: 'bag', h: 212, t: 'אייפון 15 פרו', s: 'ממתין לאישור שלך', tone: 'vault', a: 2900 },
-    { icon: 'web', h: 190, t: 'אופניים חשמליים', s: 'הכסף נעול', tone: 'warn', a: 1450 },
-    { icon: 'lock', h: 262, t: 'PlayStation 5', s: 'הושלם', tone: 'ok', a: 1600 },
-  ];
+const I = {
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14 10h4M14 13h3"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+};
+function Ico({ d, size = 20, sw = 1.9 }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} />;
+}
+
+// Demo vault: a live countdown on a safe dial, with what happened around it.
+function VaultDial() {
+  const [left, setLeft] = useState(2 * 86400 + 14 * 3600 + 8 * 60 + 42);
+  useEffect(() => { const t = setInterval(() => setLeft(v => (v > 0 ? v - 1 : 7 * 86400)), 1000); return () => clearInterval(t); }, []);
+  const total = 7 * 86400, pct = 1 - left / total, r = 150, c = 2 * Math.PI * r;
+  const p2 = n => String(n).padStart(2, '0');
+  const clock = `${Math.floor(left / 86400)}:${p2(Math.floor(left % 86400 / 3600))}:${p2(Math.floor(left % 3600 / 60))}:${p2(left % 60)}`;
   return (
-    <figure className="phone" aria-label="דוגמה: עסקאות שמחכות בכספת באפליקציה">
-      <div className="phone-in">
-        <div className="phone-top">
-          <div className="phone-bar"><span className="phone-brand"><Mark size={22} /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></span><small>דוגמה</small></div>
-          <small className="phone-lbl">מוחזק בכספת עבורך</small>
-          <b className="phone-sum num">{ils(4350)}</b>
-          <div className="phone-acts"><span>+ עסקה חדשה</span><span>קישור לתשלום</span></div>
-        </div>
-        <div className="phone-list">
-          {rows.map(r => (
-            <div className="phone-row" key={r.t}><DealIcon icon={r.icon} h={r.h} size={38} /><div><b>{r.t}</b><small className={`t-${r.tone}`}>{r.s}</small></div><b className="num">{ils(r.a)}</b></div>
-          ))}
-          <div className="phone-ask"><b>האייפון הגיע?</b> בדקו אותו ואשרו. רק אז הכסף עובר למוכר.<div><span className="pa-ok">קיבלתי, לשחרר</span><span className="pa-no">יש בעיה</span></div></div>
-        </div>
+    <div className="nv-stage" aria-label="דוגמה: כספת עם ספירה לאחור">
+      <div className="nv-dial">
+        <svg viewBox="0 0 380 380" aria-hidden="true">
+          <defs><linearGradient id="nvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#45DF86" /><stop offset="1" stopColor="#00A661" /></linearGradient></defs>
+          {Array.from({ length: 60 }, (_, i) => {
+            const a = i * 6 * Math.PI / 180, r1 = 178, r2 = i % 5 ? 172 : 166;
+            return <line key={i} x1={190 + r1 * Math.sin(a)} y1={190 - r1 * Math.cos(a)} x2={190 + r2 * Math.sin(a)} y2={190 - r2 * Math.cos(a)} stroke={`rgba(160,255,200,${i % 5 ? .18 : .45})`} strokeWidth="2" />;
+          })}
+          <circle cx="190" cy="190" r={r} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="14" />
+          <circle className="nv-arc" cx="190" cy="190" r={r} fill="none" stroke="url(#nvg)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 190 190)" />
+        </svg>
+        <div className="nv-in"><div><small>SS-100233</small><b className="num">{ils(2900)}</b><span><Ico d={I.lock} size={16} /> נעול · <span className="num" dir="ltr">{clock}</span></span></div></div>
       </div>
-    </figure>
+      <div className="nv-glass nv-g1"><i><Ico d={I.check} sw={2.4} /></i><div><b>טל מימון אישר</b><small>המוכר אישר לשחרר</small></div></div>
+      <div className="nv-glass nv-g2"><i><Ico d={I.id} /></i><div><b>זהות מאומתת</b><small>ת״ז וסלפי נבדקו</small></div></div>
+      <div className="nv-glass nv-g3"><i><Ico d={I.card} /></i><div><b>הופקד בכרטיס</b><small>לפני 3 ימים · {ils(2943.5)}</small></div></div>
+      <div className="nv-glass nv-g4"><i><Ico d={I.clock} /></i><div><b>ממתין לאישור שלך</b><small>שחרור אחרי קבלת המוצר</small></div></div>
+    </div>
   );
 }
