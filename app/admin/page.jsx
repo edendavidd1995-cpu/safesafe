@@ -108,7 +108,7 @@ function Overview({ d, queue, open, idq, waiting }) {
 function DocLinks({ docs }) {
   const openDoc = async p => { const { data, error } = await sb.storage.from('documents').createSignedUrl(p, 120); if (!error) window.open(data.signedUrl, '_blank', 'noopener'); };
   if (!docs.length) return <span className="muted" style={{ fontSize: 14 }}>לא צורפו מסמכים</span>;
-  return <div className="actions">{docs.map(x => <button key={x.id} className="btn sm ghost" onClick={() => openDoc(x.path)}>{x.duplicate_of ? '⚠ ' : ''}{x.file_name || 'מסמך'}</button>)}</div>;
+  return <div className="actions">{docs.map(x => <button key={x.id} className="btn sm ghost" onClick={() => openDoc(x.path)}>{x.duplicate_of ? '⚠ ' : ''}{x.kind === 'selfie' ? 'סלפי' : x.kind === 'identity' ? 'תעודה' : (x.file_name || 'מסמך')}</button>)}</div>;
 }
 
 function Review({ d, run, queue, idq }) {
@@ -118,7 +118,7 @@ function Review({ d, run, queue, idq }) {
     <h1>בדיקת מודעות וזהויות</h1>
     <p className="muted" style={{ marginTop: -8 }}>מודעה מתפרסמת רק אחרי אישור. הבדיקות האוטומטיות עוזרות, ההחלטה שלך.</p>
     {idq.length > 0 && <section className="card stack"><h3>תעודות מזהות לאימות</h3>
-      {idq.map(u => <div className="lrow" key={u.id}><span className="avatar">{initials(u.display_name)}</span><div className="grow"><b>{u.display_name}</b><span className="muted">{u.city || ''} · נרשם {ago(u.created_at)}</span><span className="muted">שם בתעודה: {u.priv?.legal_name || '—'} · ת״ז: <span dir="ltr" className="num">{u.priv?.id_number || '—'}</span> · טלפון: <span dir="ltr">{u.priv?.phone || '—'}</span></span><DocLinks docs={d.docs.filter(x => x.owner_id === u.id && x.kind === 'identity')} /></div>
+      {idq.map(u => <div className="lrow" key={u.id}><span className="avatar">{initials(u.display_name)}</span><div className="grow"><b>{u.display_name}</b><span className="muted">{u.city || ''} · נרשם {ago(u.created_at)}</span><span className="muted">שם בתעודה: {u.priv?.legal_name || '—'} · ת״ז: <span dir="ltr" className="num">{u.priv?.id_number || '—'}</span> · טלפון: <span dir="ltr">{u.priv?.phone || '—'}</span></span><DocLinks docs={d.docs.filter(x => x.owner_id === u.id && ['identity', 'selfie'].includes(x.kind))} /></div>
         <div className="end"><button className="btn sm vault" onClick={() => run('admin_set_user', { p_user: u.id, p_field: 'id_status', p_value: 'verified' }, 'הזהות אומתה')}>אימות</button><button className="btn sm danger" onClick={() => run('admin_set_user', { p_user: u.id, p_field: 'id_status', p_value: 'rejected' }, 'נדחה')}>דחייה</button></div></div>)}
     </section>}
     {queue.length ? queue.map(l => {
