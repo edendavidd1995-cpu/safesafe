@@ -1,140 +1,133 @@
 'use client';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { sb } from '@/lib/supabase';
-import { CATS, CAT_KEYS, ils, num, feeSplit, SELLER_COLS, dShort } from '@/lib/util';
-
+import { ils, num } from '@/lib/util';
 import { useApp } from '@/components/App';
-import { Ticket, Guilloche, Loading, AppIcon, CAT_HUE, DealIcon, Mark } from '@/components/Bits';
+import { DealIcon, Mark } from '@/components/Bits';
 
+// Landing page: SafeSafe = the vault for deals between people who met online.
 export default function Home() {
-  const { stats, settings } = useApp();
-  const router = useRouter();
-  const [items, setItems] = useState(null);
-  const [reviews, setReviews] = useState([]);
-  const [q, setQ] = useState('');
-  const [calc, setCalc] = useState(2400);
-  const [sel, setSel] = useState('hotel');
-  const fs = feeSplit(calc, settings || undefined);
-
-  useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    sb.from('listings').select(`*, ${SELLER_COLS}`).eq('status', 'active').gte('starts_on', today).order('starts_on')
-      .then(({ data }) => setItems(data || []));
-    sb.from('reviews').select('stars, body, created_at, author:profiles!reviews_author_id_fkey(display_name), order:orders(listing:listings(title, city))')
-      .not('body', 'is', null).order('created_at', { ascending: false }).limit(3)
-      .then(({ data }) => setReviews(data || []));
-  }, []);
-
-  const counts = Object.fromEntries(CAT_KEYS.map(k => [k, (items || []).filter(l => l.category === k).length]));
-  const go = e => { e.preventDefault(); const p = new URLSearchParams(); if (q.trim()) p.set('q', q.trim()); router.push('/search/?' + p.toString()); };
-
+  const { stats } = useApp();
   return (
     <>
-      <section className="hero h3">
-        <div className="wrap h3-grid">
-          <div>
-            <span className="h3-kick">כמו אפליקציית תשלומים, רק עם כספת</span>
-            <h1>שולחים כסף.<br />הוא <em>מחכה בכספת</em><br />עד שמקבלים.</h1>
-            <p className="hero-sub">הקונה משלם ל-SafeSafe, והכסף עובר למוכר רק כשהקונה מאשר שקיבל. יד שנייה, רכב, בעל מקצוע או הזמנה למלון, באותה אפליקציה.</p>
-            <div className="h3-cta">
-              <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
-              <Link href="#now" className="btn lg ghost">לוח הזמנות וכרטיסים</Link>
-            </div>
+      {/* hero */}
+      <section className="lp-hero">
+        <div className="wrap lp-hero-in">
+          <span className="h3-kick">לעסקאות עם אנשים שלא מכירים מהאינטרנט</span>
+          <h1>פשוט לסגור עסקה.<br /><em>בלי לפחד.</em></h1>
+          <p>מצאתם משהו ביד2, בפייסבוק או באינסטגרם? משלמים לכספת של SafeSafe, והכסף עובר למוכר רק כשקיבלתם בדיוק את מה ששילמתם עליו.</p>
+          <div className="lp-cta">
+            <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
+            <Link href="#how" className="btn lg ghost">איך זה עובד</Link>
+          </div>
+          <div className="lp-stores" aria-label="האפליקציה בקרוב">
+            <span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9s-2-.9-3.3-.9C6.1 7 4.5 8 3.6 9.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6s1.8-.8 3.3-.8 2 .8 3.3.8 2.2-1.3 3-2.5c1-1.4 1.3-2.7 1.4-2.8-.1 0-2.7-1-2.7-4.5zM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.7.7-1.2 1.9-1.1 3.1 1.2.1 2.3-.6 3-1.4z" /></svg>App Store<small>בקרוב</small></span>
+            <span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2.5l11.2 9.5L4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1zm12.6 10.7l2.9 1.7c.9.5.9 1.6 0 2.1l-3 1.7-3.1-2.7 3.2-2.8zM15.2 12L5.4 2l11.2 6.4-1.4 3.6zm0 0l1.4 3.6L5.4 22l9.8-10z" /></svg>Google Play<small>בקרוב</small></span>
           </div>
           <PhoneDemo />
         </div>
       </section>
 
-      <section className="section wrap" aria-labelledby="now">
-        <div className="section-head"><div><span className="kicker">קטגוריה פעילה · מתעדכן בזמן אמת</span><h2 id="now">לוח הזמנות וכרטיסים</h2><p className="muted" style={{ marginTop: 8, maxWidth: '56ch' }}>הזמנות מלון, חופשות וכרטיסים שמישהו כבר לא יכול לנצל. הכסף יוצא למוכר רק אחרי שעשיתם צ׳ק-אין או נכנסתם לאירוע.</p></div><Link href="/search/" className="btn ghost sm">כל הפריטים</Link></div>
-        <form className="search" onSubmit={go} role="search" style={{ marginTop: 0, marginBottom: 20, maxWidth: 640 }}>
-          <input type="search" placeholder="עיר, מלון, הופעה, קבוצה…" value={q} onChange={e => setQ(e.target.value)} aria-label="חיפוש בלוח" />
-          <button className="btn signal" type="submit">חיפוש</button>
-        </form>
-        {items === null ? <Loading /> : (
-          <div className="acc">
-            {CAT_KEYS.map(k => {
-              const list = items.filter(l => l.category === k).sort((a, b) => (b.promoted ? 1 : 0) - (a.promoted ? 1 : 0));
-              const min = list.length ? Math.min(...list.map(l => l.price)) : null;
-              const on = sel === k;
-              return (
-                <div key={k} className={`acc-row ${on ? 'on' : ''} ${!list.length ? 'none' : ''}`} style={{ '--h': CAT_HUE[k] }}>
-                  <button className="acc-head" aria-expanded={on} aria-controls={`acc-${k}`} onClick={() => setSel(on ? null : k)}>
-                    <AppIcon cat={k} size={44} />
-                    <b className="acc-nm">{CATS[k].he}</b>
-                    <span className="acc-meta">{list.length ? <>{list.length} פריטים · מ-<b className="num">{ils(min)}</b></> : CATS[k].soon ? 'בקרוב' : 'אין כרגע'}</span>
-                    <svg className="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                  </button>
-                  <div className="acc-body" id={`acc-${k}`} role="region"><div><div className="acc-inner">
-                    {list.length ? <>
-                      <div className="tickets">{list.slice(0, 3).map(l => <Ticket key={l.id} l={l} seller={l.seller} />)}</div>
-                      <div className="acc-more"><Link href={`/search/?cat=${k}`} className="btn ghost sm">{list.length > 3 ? `לכל ${list.length} הפריטים ב${CATS[k].he}` : `לעמוד ה${CATS[k].he}`} ←</Link></div>
-                    </> : <div className="empty">{CATS[k].soon ? 'טיסות מתווספות בשלב הבא. כבר עכשיו אפשר לפרסם כרטיס טיסה שניתן להעברה.' : 'אין כרגע פריטים בקטגוריה הזו.'} <Link href="/sell/">יש לך משהו למכור?</Link></div>}
-                  </div></div></div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+      {/* tiles */}
+      <section className="wrap lp-tiles" aria-label="מה אפשר לעשות">
+        {[
+          ['bag', 252, 'קונים מאדם זר', 'משלמים לכספת, לא למוכר. הכסף לא הולך לאיבוד.'],
+          ['lock', 212, 'מוכרים לאדם זר', 'רואים שהכסף כבר מחכה, ומוסרים בראש שקט.'],
+          ['web', 190, 'קישור לתשלום בטוח', 'שולחים קישור בוואטסאפ, והקונה משלם לכספת.'],
+          ['tool', 28, 'בעיה? הכסף קופא', 'אחד הצדדים מדווח, והצוות שלנו מכריע.'],
+        ].map(([i, h, t, d]) => (
+          <div className="lp-tile" key={t}><DealIcon icon={i} h={h} size={52} /><b>{t}</b><span>{d}</span></div>
+        ))}
       </section>
 
-      <section className="section wrap" aria-labelledby="pledges">
-        <div className="section-head"><div><span className="kicker">ההתחייבויות שלנו</span><h2 id="pledges">לא צריך לסמוך על המוכר.<br />צריך לסמוך על השיטה.</h2></div><Link href="/trust/" className="btn ghost sm">איך זה עובד בפירוט</Link></div>
-        <div className="pledges">
-          {[
-            ['הכסף לא זז לפני שקיבלתם', 'התשלום מוחזק בנאמנות אצל ספק סליקה מורשה. המוכר מקבל אותו רק אחרי שאישרתם שקיבלתם את מה ששילמתם עליו.'],
-            ['כל מוכר הוא אדם מזוהה', 'תעודה מזהה, טלפון מאומת וחשבון בנק על אותו שם. בלי זה אי אפשר לפרסם או לקבל כסף.'],
-            ['כל מסמך נבדק ומושווה', 'הצוות בודק את אישור ההזמנה, והמערכת משווה כל קובץ לכל מה שהועלה אי פעם, כדי לתפוס כפילויות.'],
-            ['עסקה אחת, קונה אחד', 'ברגע התשלום העסקה ננעלת במערכת. אי אפשר למכור את אותו דבר פעמיים.'],
-            ['בעיה? הכסף קופא', 'כל צד יכול לדווח. הכסף מוקפא עד שהצוות מכריע, וכל הכרעה נשלחת לשני הצדדים עם נימוק.'],
-            ['כל פעולה נרשמת', 'היסטוריה מלאה של כל עסקה, עם שעה ומי ביצע. שקוף לקונה, למוכר ולצוות.'],
-          ].map(([h, p], i) => <div className="pledge" key={i}><span className="n">{i + 1}</span><div><h3>{h}</h3><p>{p}</p></div></div>)}
+      {/* banner */}
+      <section className="wrap">
+        <div className="lp-banner">
+          <div><b>מוכר ביקש העברה מראש?</b><span>במקום להעביר לו כסף ולקוות לטוב, שלחו לו בקשה לעסקה בכספת. מוכר אמיתי לא יתנגד.</span></div>
+          <Link href="/deal/" className="btn lg lp-banner-btn">שליחת בקשה למוכר</Link>
         </div>
       </section>
 
-      <section className="wrap" aria-labelledby="nums">
-        <div className="section-head"><div><span className="kicker">מתעדכן בזמן אמת מהמערכת</span><h2 id="nums">המספרים, בלי ייפוי</h2></div></div>
-        <div className="numbers">
-          <div><b>{stats ? ils(stats.protected) : '—'}</b><small>עברו דרך הנאמנות עד היום</small></div>
-          <div><b>{stats ? ils(stats.in_escrow) : '—'}</b><small>מוחזקים ממש עכשיו</small></div>
-          <div><b>{stats ? num(stats.completed) : '—'}</b><small>עסקאות שהושלמו</small></div>
-          <div><b>{stats?.rating ? `★ ${Number(stats.rating).toFixed(1)}` : '—'}</b><small>דירוג ממוצע מ-{stats?.reviews || 0} חוות דעת</small></div>
+      {/* how it works */}
+      <section className="wrap lp-sec" id="how">
+        <div className="lp-text">
+          <span className="kicker">איך זה עובד</span>
+          <h2>ארבעה צעדים, והכסף שלכם מוגן לאורך כל הדרך</h2>
+          <ol className="lp-steps">
+            <li><b>פותחים עסקה</b><span>מה קונים, כמה זה עולה והטלפון של המוכר. המוכר מקבל הודעה ומאשר.</span></li>
+            <li><b>משלמים לכספת</b><span>הכסף ננעל אצל חברת סליקה מורשית. המוכר רואה שהוא מחכה לו, אבל לא יכול לגעת בו.</span></li>
+            <li><b>מקבלים ובודקים</b><span>במסירה, בשליח או בדואר. יש זמן לבדוק שהכול תקין.</span></li>
+            <li><b>הכסף משתחרר</b><span>מאשרים שקיבלתם, והכסף עובר למוכר. לא קיבלתם? הכסף חוזר אליכם.</span></li>
+          </ol>
         </div>
-        {reviews.length > 0 && (
-          <div className="quotes" style={{ marginTop: 36 }}>
-            {reviews.map((r, i) => (
-              <figure className="quote" key={i} style={{ margin: 0 }}>
-                <span className="stars" aria-label={`${r.stars} כוכבים`}>{'★'.repeat(r.stars)}</span>
-                <p>{r.body}</p>
-                <footer>{r.author?.display_name?.split(' ')[0]} · קנה/תה {r.order?.listing?.title}</footer>
-              </figure>
-            ))}
-          </div>
-        )}
+        <VaultArt />
       </section>
 
-      <section className="section wrap">
-        <div className="band">
-          <Guilloche seed="band" />
-          <div style={{ position: 'relative' }}>
-            <span className="kicker" style={{ color: 'rgba(255,255,255,.7)' }}>למוכרים</span>
-            <h2>יש לך הזמנה שלא תנצל?</h2>
-            <p>במקום להפסיד את כל הסכום, מכרו אותה למי שכן יכול לנסוע. פרסום חינם, ועמלה רק כשנמכר.</p>
-            <Link href="/sell/" className="btn lg" style={{ marginTop: 22, background: '#F3EFE6', color: '#15171B', borderColor: '#F3EFE6' }}>פרסום פריט</Link>
-          </div>
-          <div className="calc">
-            <label htmlFor="calc" style={{ fontWeight: 600 }}>מחיר מבוקש</label>
-            <input id="calc" type="number" inputMode="numeric" min="0" value={calc} onChange={e => setCalc(e.target.value)} className="mono" />
-            <div className="sum" style={{ margin: 0 }}>
-              <div><span className="muted">עמלת SafeSafe ({fs.sellerPct}%)</span><span className="mono">−{ils(fs.seller)}</span></div>
-            </div>
-            <div className="out"><span>מגיע לחשבון שלך</span><b>{ils((+calc || 0) - fs.seller)}</b></div>
-          </div>
+      {/* buyer / seller */}
+      <section className="wrap lp-sec rev">
+        <div className="lp-text">
+          <span className="kicker">לקונים</span>
+          <h2>לא צריך לסמוך על מישהו שלא פגשתם</h2>
+          <p>רוב ההונאות ברשת מתחילות ב"תעביר לי ואשלח לך". ב-SafeSafe הכסף לא מגיע למוכר עד שאתם מאשרים שקיבלתם, אז אין לו סיבה לעקוץ ואין לו איך.</p>
+          <ul className="lp-checks"><li>החזר מלא אם לא קיבלתם</li><li>זמן לבדוק לפני שהכסף משתחרר</li><li>כל מוכר מאומת בתעודה ובטלפון</li></ul>
         </div>
+        <div className="lp-card">
+          <span className="lp-card-tag t-ok">✓ הכסף בכספת</span>
+          <b className="num">{ils(2900)}</b>
+          <span>אייפון 15 פרו · ממתין למסירה</span>
+          <div className="lp-bar"><i style={{ width: '50%' }} /></div>
+          <small>שולם · <b>נעול</b> · נמסר · שוחרר</small>
+        </div>
+      </section>
+
+      <section className="wrap lp-sec">
+        <div className="lp-text">
+          <span className="kicker">למוכרים</span>
+          <h2>יודעים שהכסף קיים לפני שמוסרים</h2>
+          <p>נגמרו ההעברות שחוזרות, הצ'קים בלי כיסוי והקונים שנעלמים. ברגע שהקונה משלם, אתם רואים שהכסף נעול בכספת ומחכה לכם.</p>
+          <ul className="lp-checks"><li>הכסף נעול לפני המסירה</li><li>העברה ישירה לחשבון הבנק שלכם</li><li>עמלה רק כשהעסקה מצליחה</li></ul>
+        </div>
+        <div className="lp-card">
+          <span className="lp-card-tag t-vault">התקבל תשלום בכספת</span>
+          <b className="num">{ils(1450)}</b>
+          <span>אופניים חשמליים · הקונה שילם</span>
+          <div className="lp-bar"><i style={{ width: '25%' }} /></div>
+          <small>הכסף ישתחרר אליכם אחרי שהקונה יאשר</small>
+        </div>
+      </section>
+
+      {/* numbers */}
+      <section className="wrap lp-nums">
+        <div><b className="num">{stats ? ils(stats.protected) : '—'}</b><small>עברו דרך הכספת</small></div>
+        <div><b className="num">{stats ? ils(stats.in_escrow) : '—'}</b><small>מוחזקים בכספת עכשיו</small></div>
+        <div><b className="num">{stats ? num(stats.completed) : '—'}</b><small>עסקאות שהושלמו</small></div>
+      </section>
+
+      {/* important */}
+      <section className="wrap lp-note" aria-labelledby="note">
+        <h2 id="note">חשוב לדעת</h2>
+        <p>SafeSafe נמצאת בגרסת הדגמה, והתשלומים באתר מדומים. בגרסה החיה הכסף יוחזק אצל חברת סליקה מורשית ולא אצל SafeSafe, ו-SafeSafe תיתן רק את ההוראה לשחרר או להחזיר אותו. השימוש בשירות כפוף ל<Link href="/terms/">תקנון</Link> ול<Link href="/privacy/">מדיניות הפרטיות</Link>.</p>
       </section>
     </>
+  );
+}
+
+function VaultArt() {
+  return (
+    <div className="lp-art" aria-hidden="true">
+      <svg viewBox="0 0 200 200" width="220" height="220" fill="none" stroke="currentColor">
+        <rect x="6" y="6" width="188" height="188" rx="26" strokeWidth="5" />
+        <rect x="22" y="22" width="156" height="156" rx="16" strokeWidth="2" opacity=".5" />
+        <circle cx="100" cy="100" r="60" strokeWidth="5" />
+        <circle cx="100" cy="100" r="46" strokeWidth="2" strokeDasharray="3 6" opacity=".6" />
+        <g className="vwheel" strokeWidth="6" strokeLinecap="round">
+          <circle cx="100" cy="100" r="13" strokeWidth="5" />
+          <line x1="100" y1="87" x2="100" y2="52" /><line x1="100" y1="113" x2="100" y2="148" />
+          <line x1="87" y1="100" x2="52" y2="100" /><line x1="113" y1="100" x2="148" y2="100" />
+        </g>
+        <rect x="186" y="46" width="10" height="28" rx="3" fill="currentColor" /><rect x="186" y="126" width="10" height="28" rx="3" fill="currentColor" />
+      </svg>
+      <span className="lp-art-pill">נעול 🔒</span>
+    </div>
   );
 }
 
@@ -142,8 +135,8 @@ export default function Home() {
 function PhoneDemo() {
   const rows = [
     { icon: 'bag', h: 212, t: 'אייפון 15 פרו', s: 'ממתין לאישור שלך', tone: 'vault', a: 2900 },
-    { icon: 'tool', h: 28, t: 'שיפוץ מטבח, שלב 1', s: 'הכסף נעול', tone: 'warn', a: 1300 },
-    { icon: 'ticket', h: 330, t: 'מלון אלמוג ביי', s: 'הושלם', tone: 'ok', a: 3150 },
+    { icon: 'web', h: 190, t: 'אופניים חשמליים', s: 'הכסף נעול', tone: 'warn', a: 1450 },
+    { icon: 'lock', h: 262, t: 'PlayStation 5', s: 'הושלם', tone: 'ok', a: 1600 },
   ];
   return (
     <figure className="phone" aria-label="דוגמה: עסקאות שמחכות בכספת באפליקציה">
@@ -151,7 +144,7 @@ function PhoneDemo() {
         <div className="phone-top">
           <div className="phone-bar"><span className="phone-brand"><Mark size={22} /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></span><small>דוגמה</small></div>
           <small className="phone-lbl">מוחזק בכספת עבורך</small>
-          <b className="phone-sum num">{ils(4200)}</b>
+          <b className="phone-sum num">{ils(4350)}</b>
           <div className="phone-acts"><span>+ עסקה חדשה</span><span>קישור לתשלום</span></div>
         </div>
         <div className="phone-list">

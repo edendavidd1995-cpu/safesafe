@@ -90,8 +90,8 @@ export function Header() {
         <div className="wrap top-in">
           <Link href="/" className="brand" aria-label="SafeSafe, דף הבית"><Mark /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></Link>
           <nav className="nav" aria-label="ראשי">
-            <Link href="/trust/" aria-current={on('/trust')}>איך זה עובד</Link>
-            <Link href="/search/" aria-current={on('/search')}>לוח הזמנות וכרטיסים</Link>
+            <Link href="/#how">איך זה עובד</Link>
+            <Link href="/trust/" aria-current={on('/trust')}>הגנה ושאלות נפוצות</Link>
             {isAdmin && <Link href="/admin/" aria-current={on('/admin')} className="nav-admin">ניהול</Link>}
           </nav>
           <div className="top-end">
