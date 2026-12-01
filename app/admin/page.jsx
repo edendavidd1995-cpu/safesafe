@@ -19,7 +19,7 @@ function Admin() {
 
   const load = useCallback(async () => {
     const O = '*, listing:listings(*), buyer:profiles!orders_buyer_id_fkey(id,display_name), seller:profiles!orders_seller_id_fkey(id,display_name,id_status)';
-    const [l, o, ds, u, s, lg, docs] = await Promise.all([
+    const [l, o, ds, u, s, lg, docs, pv] = await Promise.all([
       sb.from('listings').select('*, seller:profiles!listings_seller_id_fkey(*)').order('created_at', { ascending: false }),
       sb.from('orders').select(O).order('created_at', { ascending: false }),
       sb.from('disputes').select('*').order('created_at', { ascending: false }),
@@ -27,8 +27,9 @@ function Admin() {
       sb.from('support_messages').select('*, who:profiles!support_messages_thread_user_fkey(display_name)').order('created_at'),
       sb.from('audit_log').select('*, actor:profiles!audit_log_actor_id_fkey(display_name)').order('created_at', { ascending: false }).limit(200),
       sb.from('documents').select('*').order('created_at', { ascending: false }),
+      sb.from('profile_private').select('id,legal_name,id_number,phone'),
     ]);
-    setD({ listings: l.data || [], orders: o.data || [], disputes: ds.data || [], users: u.data || [], support: s.data || [], log: lg.data || [], docs: docs.data || [] });
+    setD({ listings: l.data || [], orders: o.data || [], disputes: ds.data || [], users: (u.data || []).map(x => ({ ...x, priv: (pv.data || []).find(p => p.id === x.id) })), support: s.data || [], log: lg.data || [], docs: docs.data || [] });
   }, []);
   useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
 
@@ -117,7 +118,7 @@ function Review({ d, run, queue, idq }) {
     <h1>בדיקת מודעות וזהויות</h1>
     <p className="muted" style={{ marginTop: -8 }}>מודעה מתפרסמת רק אחרי אישור. הבדיקות האוטומטיות עוזרות, ההחלטה שלך.</p>
     {idq.length > 0 && <section className="card stack"><h3>תעודות מזהות לאימות</h3>
-      {idq.map(u => <div className="lrow" key={u.id}><span className="avatar">{initials(u.display_name)}</span><div className="grow"><b>{u.display_name}</b><span className="muted">{u.city || ''} · נרשם {ago(u.created_at)}</span><DocLinks docs={d.docs.filter(x => x.owner_id === u.id && x.kind === 'identity')} /></div>
+      {idq.map(u => <div className="lrow" key={u.id}><span className="avatar">{initials(u.display_name)}</span><div className="grow"><b>{u.display_name}</b><span className="muted">{u.city || ''} · נרשם {ago(u.created_at)}</span><span className="muted">שם בתעודה: {u.priv?.legal_name || '—'} · ת״ז: <span dir="ltr" className="num">{u.priv?.id_number || '—'}</span> · טלפון: <span dir="ltr">{u.priv?.phone || '—'}</span></span><DocLinks docs={d.docs.filter(x => x.owner_id === u.id && x.kind === 'identity')} /></div>
         <div className="end"><button className="btn sm vault" onClick={() => run('admin_set_user', { p_user: u.id, p_field: 'id_status', p_value: 'verified' }, 'הזהות אומתה')}>אימות</button><button className="btn sm danger" onClick={() => run('admin_set_user', { p_user: u.id, p_field: 'id_status', p_value: 'rejected' }, 'נדחה')}>דחייה</button></div></div>)}
     </section>}
     {queue.length ? queue.map(l => {

@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { sb, errText } from '@/lib/supabase';
 import { useApp } from './App';
 
-// WhatsApp OTP is simulated in the prototype (code 1234). In production: send via WhatsApp Business API from a server function.
-export function PhoneVerify({ onDone }) {
+// SMS code is simulated in the prototype (code 1234). In production: send via an SMS provider from a server function.
+export function PhoneVerify({ onDone, initial = '' }) {
   const { refreshProfile, toast } = useApp();
   const [step, setStep] = useState('phone');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(initial);
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
 
@@ -25,14 +25,14 @@ export function PhoneVerify({ onDone }) {
 
   return step === 'phone' ? (
     <div className="stack" style={{ gap: 10 }}>
-      <div className="field"><label htmlFor="ph">מספר נייד עם וואטסאפ</label><input id="ph" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="050-0000000" value={phone} onChange={e => setPhone(e.target.value)} /></div>
+      <div className="field"><label htmlFor="ph">מספר נייד</label><input id="ph" dir="ltr" inputMode="tel" autoComplete="tel" placeholder="050-0000000" value={phone} onChange={e => setPhone(e.target.value)} /></div>
       <div className="err" role="alert">{err}</div>
-      <button className="btn vault" onClick={send}>שליחת קוד בוואטסאפ</button>
+      <button className="btn vault" onClick={send}>שליחת קוד ב-SMS</button>
     </div>
   ) : (
     <div className="stack" style={{ gap: 10 }}>
-      <div className="note ok">שלחנו קוד ל-<span dir="ltr">{phone}</span>. בהדגמה הקוד הוא <b className="mono">1234</b>.</div>
-      <div className="field"><label htmlFor="pc">קוד</label><input id="pc" className="mono" inputMode="numeric" maxLength={4} autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} style={{ letterSpacing: '.5em', textAlign: 'center', fontSize: 22 }} autoFocus /></div>
+      <div className="note ok">שלחנו הודעת SMS עם קוד ל-<span dir="ltr">{phone}</span>. בגרסת ההדגמה הקוד הוא <b className="mono">1234</b>.</div>
+      <div className="field"><label htmlFor="pc">הקוד מההודעה</label><input id="pc" className="mono" inputMode="numeric" maxLength={4} autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} style={{ letterSpacing: '.5em', textAlign: 'center', fontSize: 22 }} autoFocus /></div>
       <div className="err" role="alert">{err}</div>
       <div className="actions"><button className="btn vault" onClick={verify}>אימות</button><button className="btn ghost" onClick={() => { setStep('phone'); setErr(''); }}>שינוי מספר</button></div>
     </div>

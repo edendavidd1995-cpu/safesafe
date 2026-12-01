@@ -679,3 +679,16 @@ html.app .toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
 :root[data-theme="green"] .top .avatar{background:var(--vault);color:#fff}
 :root[data-theme="green"] .h3-kick{background:var(--vault-soft);color:#08743C}
 :root[data-theme="green"] .kicker{color:var(--vault-2)}
+/* onboarding */
+.ob{max-width:720px}
+.ob-steps{list-style:none;padding:0;margin:8px 0 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ob-steps li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;font-weight:600;color:var(--ink-3)}
+.ob-steps span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--paper-2);font-weight:800;flex:none}
+.ob-steps li.on{border-color:var(--vault);color:var(--ink)}.ob-steps li.on span{background:var(--vault);color:#fff}
+.ob-steps li.done{color:var(--ink)}.ob-steps li.done span{background:var(--vault-soft);color:var(--vault)}
+.ob-card{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:24px;display:grid;gap:12px}
+.ob-card h2{font-size:24px}
+.ob-mini{list-style:none;padding:0;margin:0;display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.ob-mini li{background:var(--paper-2);border-radius:999px;padding:3px 10px}
+.ob-mini li::before{content:counter(list-item) ". ";font-weight:700;color:var(--vault)}
+@media (max-width:560px){.ob-steps{grid-template-columns:1fr}}

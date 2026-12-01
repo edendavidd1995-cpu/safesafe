@@ -3,7 +3,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sb, errText } from '@/lib/supabase';
-import { ils, dateRange, dShort, dTime, orderStatus, CATS, initials, steps, FLAG_HE } from '@/lib/util';
+import { ils, dateRange, dShort, dTime, orderStatus, CATS, initials, steps, FLAG_HE, needsOnboarding } from '@/lib/util';
 import { useApp } from '@/components/App';
 import { Loading, Empty, Glyph } from '@/components/Bits';
 import { IdUpload } from '@/components/IdUpload';
@@ -48,6 +48,7 @@ function Me() {
         <button onClick={logout}>התנתקות</button>
       </nav>
       <div className="dash-main">
+        {needsOnboarding(profile) && <div className="banner" style={{ marginBottom: 16 }}><span><b>החשבון עוד לא מאומת.</b> צריך לאמת טלפון ותעודת זהות לפני שסוגרים עסקה.</span><Link href="/onboarding/" className="btn vault sm">להשלמת האימות</Link></div>}
         {tab === 'overview' && <Overview d={d} todos={todos} profile={profile} />}
         {tab === 'listings' && <Listings d={d} reload={load} />}
         {tab === 'buys' && <Orders list={d.buys} role="buyer" />}
