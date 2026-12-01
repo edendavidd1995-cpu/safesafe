@@ -3,11 +3,11 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { sb, errText } from '@/lib/supabase';
-import { ils, num, dateRange, dShort, dTime, orderStatus, steps, CATS, ACTION_HE, FLAG_HE, off, daysUntil, initials, ago, feeSplit } from '@/lib/util';
+import { ils, num, dateRange, dShort, dTime, orderStatus, steps, CATS, ACTION_HE, FLAG_HE, off, daysUntil, initials, ago, feeSplit , VAULT_STATUS, ROLE_HE } from '@/lib/util';
 import { useApp } from '@/components/App';
 import { Loading, Empty, Glyph } from '@/components/Bits';
 
-const TABS = [['overview', 'סקירה'], ['review', 'מודעות לבדיקה'], ['listings', 'מודעות פעילות'], ['orders', 'עסקאות'], ['disputes', 'מחלוקות'], ['users', 'משתמשים'], ['support', 'פניות תמיכה'], ['log', 'יומן פעולות'], ['settings', 'הגדרות ועמלה']];
+const TABS = [['vaults', 'כספות'], ['overview', 'סקירה'], ['review', 'מודעות לבדיקה'], ['listings', 'מודעות פעילות'], ['orders', 'עסקאות'], ['disputes', 'מחלוקות'], ['users', 'משתמשים'], ['support', 'פניות תמיכה'], ['log', 'יומן פעולות'], ['settings', 'הגדרות ועמלה']];
 const REJECT = ['האסמכתא לא תואמת לפרטים', 'הפריט לא ניתן להעברה לפי תנאי הספק', 'מחיר גבוה ממה ששולם', 'מסמך שכבר הועלה בעבר', 'חשד להונאה', 'פרטים חסרים'];
 
 export default function Page() { return <Suspense fallback={<Loading />}><Admin /></Suspense>; }
@@ -58,6 +58,7 @@ function Admin() {
         {tab === 'review' && <Review {...ctx} />}
         {tab === 'orders' && <Orders {...ctx} />}
         {tab === 'disputes' && <Disputes {...ctx} />}
+        {tab === 'vaults' && <AdminVaults run={run} />}
         {tab === 'users' && <Users {...ctx} />}
         {tab === 'support' && <SupportAdmin {...ctx} />}
         {tab === 'log' && <Log {...ctx} />}
@@ -328,5 +329,32 @@ function Settings() {
         <li><i>✓</i>24 שעות אחרי השימוש בלי מחלוקת: הכסף משתחרר למוכר (רק אם הזהות שלו אומתה).</li>
       </ul>
     </section>
+  </>;
+}
+
+function AdminVaults({ run }) {
+  const [rows, setRows] = useState(null);
+  const load = useCallback(() => sb.from('vault_deals').select('*, parties:vault_parties(role, who:profiles(display_name))').order('updated_at', { ascending: false }).then(({ data }) => setRows(data || [])), []);
+  useEffect(() => { load(); }, [load]);
+  if (rows === null) return <Loading />;
+  const disputed = rows.filter(r => r.status === 'disputed');
+  const decide = async (r, outcome) => {
+    const note = prompt(outcome === 'release' ? 'נימוק לשחרור הכסף למקבל:' : 'נימוק להחזרת הכסף למשלם:'); if (!note) return;
+    if (await run('vault_admin_resolve', { p_deal: r.id, p_outcome: outcome, p_note: note }, 'ההכרעה נשמרה')) load();
+  };
+  const sum = s => rows.filter(r => s.includes(r.status)).reduce((a, r) => a + r.amount, 0);
+  return <>
+    <h1>כספות</h1>
+    <div className="numbers" style={{ marginBottom: 20 }}>
+      <div><b>{ils(sum(['locked', 'releasing', 'disputed']))}</b><small>נעול בכספות עכשיו</small></div>
+      <div><b>{rows.filter(r => ['locked', 'releasing'].includes(r.status)).length}</b><small>כספות נעולות</small></div>
+      <div><b>{disputed.length}</b><small>מחלוקות פתוחות</small></div>
+      <div><b>{rows.length}</b><small>עסקאות בסך הכול</small></div>
+    </div>
+    {disputed.length > 0 && <><h2 style={{ fontSize: 22, margin: '8px 0 10px' }}>מחלוקות להכרעה</h2>
+      {disputed.map(r => <div className="lrow" key={r.id}><div className="grow"><b>{r.title} · {ils(r.amount)}</b><span className="muted">{r.vault_no} · {r.parties.map(p => `${ROLE_HE[p.role]}: ${p.who?.display_name || '—'}`).join(' · ')}</span><Link className="link" href={`/vault/?id=${r.id}`}>לעמוד העסקה</Link></div>
+        <div className="actions"><button className="btn sm vault" onClick={() => decide(r, 'release')}>שחרור למקבל</button><button className="btn sm ghost" onClick={() => decide(r, 'refund')}>החזר למשלם</button></div></div>)}</>}
+    <h2 style={{ fontSize: 22, margin: '20px 0 10px' }}>כל העסקאות</h2>
+    {rows.map(r => <Link key={r.id} href={`/vault/?id=${r.id}`} className="lrow" style={{ textDecoration: 'none', color: 'inherit' }}><div className="grow"><b>{r.title}</b><span className="muted">{r.vault_no || r.code} · {(VAULT_STATUS[r.status] || [r.status])[0]}</span></div><b className="num">{ils(r.amount)}</b></Link>)}
   </>;
 }

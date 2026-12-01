@@ -3,20 +3,21 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sb, errText } from '@/lib/supabase';
-import { ils, dateRange, dShort, dTime, orderStatus, CATS, initials, steps, FLAG_HE, needsOnboarding } from '@/lib/util';
+import { ils, dateRange, dShort, dTime, orderStatus, CATS, initials, steps, FLAG_HE, needsOnboarding, VAULT_STATUS, ROLE_HE, timeLeft } from '@/lib/util';
 import { useApp } from '@/components/App';
 import { Loading, Empty, Glyph } from '@/components/Bits';
 import { IdUpload } from '@/components/IdUpload';
 import { PhoneVerify } from '@/components/PhoneVerify';
+import { Details } from '@/components/Details';
 import { unregisterPush, APP, biometry, lockEnabled, setLockEnabled, unlock } from '@/lib/native';
 
-const TABS = [['overview', 'סקירה'], ['notifications', 'התראות'], ['listings', 'המודעות שלי'], ['buys', 'הרכישות שלי'], ['sales', 'המכירות שלי'], ['wallet', 'ארנק'], ['profile', 'פרופיל ואימות'], ['support', 'צ׳אט תמיכה']];
+const TABS = [['vaults', 'הכספות שלי'], ['overview', 'סקירה'], ['notifications', 'התראות'], ['listings', 'המודעות שלי'], ['buys', 'הרכישות שלי'], ['sales', 'המכירות שלי'], ['wallet', 'ארנק'], ['profile', 'פרופיל ואימות'], ['support', 'צ׳אט תמיכה']];
 
 export default function Page() { return <Suspense fallback={<Loading />}><Me /></Suspense>; }
 
 function Me() {
   const { user, profile, priv, toast, unread } = useApp();
-  const tab = useSearchParams().get('tab') || 'overview';
+  const tab = useSearchParams().get('tab') || 'vaults';
   const router = useRouter();
   const [d, setD] = useState(null);
 
@@ -49,6 +50,7 @@ function Me() {
       </nav>
       <div className="dash-main">
         {needsOnboarding(profile) && <div className="banner" style={{ marginBottom: 16 }}><span><b>החשבון עוד לא מאומת.</b> צריך לאמת טלפון ותעודת זהות לפני שסוגרים עסקה.</span><Link href="/onboarding/" className="btn vault sm">להשלמת האימות</Link></div>}
+        {tab === 'vaults' && <Vaults />}
         {tab === 'overview' && <Overview d={d} todos={todos} profile={profile} />}
         {tab === 'listings' && <Listings d={d} reload={load} />}
         {tab === 'buys' && <Orders list={d.buys} role="buyer" />}
@@ -180,6 +182,7 @@ function Profile() {
     <section className="card stack"><h3>טלפון</h3>
       {profile.phone_verified ? <div className="banner ok"><span><b dir="ltr">{priv?.phone}</b> · מאומת. עדכוני עסקאות יגיעו לכאן.</span></div> : <PhoneVerify />}
     </section>
+    <section className="card stack"><h3>פרטים אישיים ותמונת פרופיל</h3><Details /></section>
     {APP && <LockSetting />}
     <section className="card stack"><h3>פרטים</h3>
       <div className="row2"><div className="field"><label htmlFor="dn">שם שמוצג לאחרים</label><input id="dn" value={f.display_name} onChange={e => setF({ ...f, display_name: e.target.value })} /></div><div className="field"><label htmlFor="ln">שם מלא כמו בתעודה (פרטי)</label><input id="ln" value={f.legal_name} onChange={e => setF({ ...f, legal_name: e.target.value })} /></div></div>
@@ -256,5 +259,31 @@ function Notifications() {
         <span className="notif-txt"><b>{n.title}</b>{n.body && <span>{n.body}</span>}</span>
         <time className="num">{dTime(n.created_at)}</time>
       </Link>))}</div></section> : <Empty>אין עדיין התראות. כשמישהו יקנה ממך או כשהמוכר יעביר לך, זה יופיע כאן.</Empty>}
+  </>;
+}
+
+function Vaults() {
+  const { user } = useApp();
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    sb.from('vault_parties').select('role, deal:vault_deals(*)').eq('user_id', user.id).order('id', { ascending: false })
+      .then(({ data }) => setRows((data || []).filter(r => r.deal)));
+  }, [user]);
+  if (rows === null) return <Loading />;
+  return <>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}><h1>הכספות שלי</h1>
+      <div className="actions" style={{ marginTop: 0 }}><Link href="/join/" className="btn ghost">הצטרפות עם קוד</Link><Link href="/deal/" className="btn vault">+ עסקה חדשה</Link></div></div>
+    {rows.length === 0 ? <Empty>עוד אין לך עסקאות בכספת. <Link href="/deal/" className="link">פתיחת עסקה ראשונה</Link></Empty> :
+      <div className="vlist">{rows.map(({ role, deal: d }) => {
+        const [t, tone] = VAULT_STATUS[d.status] || [d.status, ''];
+        return (
+          <Link key={d.id} href={`/vault/?id=${d.id}`} className="vrow">
+            <span className="vrow-ico" aria-hidden="true">{['locked', 'releasing'].includes(d.status) ? '🔒' : d.status === 'withdrawn' ? '✓' : '◎'}</span>
+            <div><b>{d.title}</b><small>{ROLE_HE[role]}{d.vault_no ? ` · ${d.vault_no}` : ''}{d.status === 'locked' && d.release_at ? ` · נפתחת בעוד ${timeLeft(d.release_at) || 'עכשיו'}` : ''}</small></div>
+            <span className={`chip ${tone}`}>{t}</span>
+            <b className="num">{ils(d.amount)}</b>
+          </Link>
+        );
+      })}</div>}
   </>;
 }

@@ -137,8 +137,8 @@ const TABS = [
   ['/', 'בית', <path key="h" d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />],
   ['/search/', 'חיפוש', <><circle key="a" cx="11" cy="11" r="6.5" /><path key="b" d="m20 20-4.2-4.2" /></>],
   ['/sell/', 'מכירה', null],
-  ['/me/?tab=buys', 'עסקאות', <><rect key="a" x="5" y="4" width="14" height="16" rx="2.5" /><path key="b" d="M9 9h6M9 13h6M9 17h3" /></>],
-  ['/me/', 'החשבון', <><circle key="a" cx="12" cy="9" r="3.6" /><path key="b" d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" /></>],
+  ['/me/?tab=vaults', 'כספות', <><rect key="a" x="5" y="4" width="14" height="16" rx="2.5" /><path key="b" d="M9 9h6M9 13h6M9 17h3" /></>],
+  ['/me/?tab=profile', 'החשבון', <><circle key="a" cx="12" cy="9" r="3.6" /><path key="b" d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" /></>],
 ];
 
 function TabBarInner() {
@@ -146,8 +146,8 @@ function TabBarInner() {
   const tab = useSearchParams()?.get('tab');
   const isOn = href => {
     if (href === '/') return path === '/';
-    if (href === '/me/?tab=buys') return path.startsWith('/me') && (tab === 'buys' || tab === 'sales') || path.startsWith('/order');
-    if (href === '/me/') return path.startsWith('/me') && tab !== 'buys' && tab !== 'sales';
+    if (href === '/me/?tab=vaults') return path.startsWith('/me') && (!tab || tab === 'vaults') || path.startsWith('/vault');
+    if (href === '/me/?tab=profile') return path.startsWith('/me') && tab && tab !== 'vaults';
     return path.startsWith(href.replace(/\/$/, ''));
   };
   return (
