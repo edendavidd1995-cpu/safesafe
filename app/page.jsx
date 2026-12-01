@@ -6,7 +6,7 @@ import { sb } from '@/lib/supabase';
 import { CATS, CAT_KEYS, ils, num, feeSplit, SELLER_COLS, dShort } from '@/lib/util';
 
 import { useApp } from '@/components/App';
-import { Ticket, Guilloche, Loading, AppIcon, CAT_HUE, DEAL_CATS, DealIcon, Mark } from '@/components/Bits';
+import { Ticket, Guilloche, Loading, AppIcon, CAT_HUE, DealIcon, Mark } from '@/components/Bits';
 
 export default function Home() {
   const { stats, settings } = useApp();
@@ -41,13 +41,6 @@ export default function Home() {
             <div className="h3-cta">
               <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
               <Link href="#now" className="btn lg ghost">לוח הזמנות וכרטיסים</Link>
-            </div>
-            <div className="h3-chips">
-              {DEAL_CATS.map(c => (
-                <Link key={c.k} href={c.live ? '#now' : '/deal/'} className="h3-chip">
-                  <DealIcon icon={c.icon} h={c.h} size={28} />{c.he}{!c.live && <small>בקרוב</small>}
-                </Link>
-              ))}
             </div>
           </div>
           <PhoneDemo />
