@@ -10,9 +10,10 @@ import { IdUpload } from '@/components/IdUpload';
 import { PhoneVerify } from '@/components/PhoneVerify';
 import { Details } from '@/components/Details';
 import { VaultHome, VaultList, Activity } from '@/components/VaultHome';
+import { ItemCard } from '@/components/Market';
 import { unregisterPush, APP, biometry, lockEnabled, setLockEnabled, unlock } from '@/lib/native';
 
-const TABS = [['home', 'בית'], ['vaults', 'הכספות שלי'], ['activity', 'פעולות ותנועות'], ['notifications', 'התראות'], ['profile', 'חשבון ואימות'], ['support', 'צ׳אט תמיכה']];
+const TABS = [['home', 'בית'], ['vaults', 'הכספות שלי'], ['items', 'המודעות שלי'], ['activity', 'פעולות ותנועות'], ['notifications', 'התראות'], ['profile', 'חשבון ואימות'], ['support', 'צ׳אט תמיכה']];
 
 export default function Page() { return <Suspense fallback={<Loading />}><Me /></Suspense>; }
 
@@ -39,6 +40,7 @@ function Me() {
         {tab === 'home' && <VaultHome />}
         {tab === 'vaults' && <VaultList />}
         {tab === 'activity' && <Activity />}
+        {tab === 'items' && <MyItems />}
         {tab === 'profile' && <Profile />}
         {tab === 'support' && <Support />}
         {tab === 'notifications' && <Notifications />}
@@ -139,5 +141,19 @@ function Notifications() {
         <span className="notif-txt"><b>{n.title}</b>{n.body && <span>{n.body}</span>}</span>
         <time className="num">{dTime(n.created_at)}</time>
       </Link>))}</div></section> : <Empty>אין עדיין התראות. כשמישהו יקנה ממך או כשהמוכר יעביר לך, זה יופיע כאן.</Empty>}
+  </>;
+}
+
+function MyItems() {
+  const { user } = useApp();
+  const [rows, setRows] = useState(null);
+  useEffect(() => { sb.from('items').select('*').eq('seller_id', user.id).order('created_at', { ascending: false }).then(({ data }) => setRows(data || [])); }, [user]);
+  if (rows === null) return <Loading />;
+  const fix = rows.filter(r => r.status === 'rejected');
+  return <>
+    <div className="vh-h" style={{ marginBottom: 14 }}><h1 style={{ fontSize: 'clamp(28px,4vw,40px)', fontWeight: 900 }}>המודעות שלי</h1><Link href="/market/sell/" className="btn vault">+ מכירה חדשה</Link></div>
+    {fix.length > 0 && <div className="vh-todo" style={{ marginBottom: 14 }}><h2>צריך תיקון</h2>{fix.map(r => <Link key={r.id} href={`/market/sell/?id=${r.id}`} className="vh-todo-row"><span><b>{r.title}</b> · {r.reject_reason || 'הצוות ביקש תיקון'}</span><span className="link">לתיקון</span></Link>)}</div>}
+    {rows.length ? <div className="mk-grid">{rows.map(it => <ItemCard key={it.id} item={it} mine />)}</div>
+      : <Empty>עוד לא פרסמת כלום. יש לך חופשה, טלפון או רהיט שאתה רוצה למכור? <Link href="/market/sell/" className="link">למכירה ראשונה</Link></Empty>}
   </>;
 }

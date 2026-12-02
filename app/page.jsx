@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ils } from '@/lib/util';
+import { MCATS } from '@/lib/market';
+import { CatIcon } from '@/components/Market';
 
 // Landing page: SafeSafe = the vault for deals between people who met online.
 export default function Home() {
@@ -28,6 +30,19 @@ export default function Home() {
         ].map(([d, t, p]) => (
           <div className="nv-f" key={t}><Ico d={d} size={30} sw={1.6} /><b>{t}</b><p>{p}</p></div>
         ))}
+      </section>
+
+      {/* marketplace teaser */}
+      <section className="wrap mk-teaser">
+        <div className="mk-teaser-t">
+          <span className="kicker">קנייה ומכירה בכספת</span>
+          <h2>יש לכם חופשה שלא תספיקו לנצל? <em>מוכרים אותה כאן.</em></h2>
+          <p>מפרסמים חופשה, כרטיס להופעה, טלפון או רהיט, עם תמונות, קבלות ואישורי הזמנה. הצוות בודק כל מודעה, והקונה משלם לכספת.</p>
+          <div className="lp-cta" style={{ justifyContent: 'flex-start' }}><Link href="/market/sell/" className="btn vault lg">+ מכירה חדשה</Link><Link href="/market/" className="btn ghost lg">לכל המודעות</Link></div>
+        </div>
+        <div className="mk-teaser-cats">
+          {Object.entries(MCATS).slice(0, 8).map(([k, c]) => <Link key={k} href={`/market/?cat=${k}`} style={{ '--h': c.h }}><span><CatIcon cat={k} size={24} /></span>{c.he}</Link>)}
+        </div>
       </section>
 
       {/* banner */}

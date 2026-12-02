@@ -71,7 +71,7 @@ function Vault() {
         <div>
           <span className="kicker">{DEAL_TYPES[deal.deal_type]} · {deal.vault_no ? <>חשבון כספת <b dir="ltr">{deal.vault_no}</b></> : 'טרם נפתח חשבון כספת'}</span>
           <h1>{deal.title}</h1>
-          <span className={`chip ${stTone}`}>{stTxt}</span>
+          <span className={`chip ${stTone}`}>{stTxt}</span>{deal.item_id && <Link href={`/market/item/?id=${deal.item_id}`} className="link" style={{ marginInlineStart: 10 }}>למודעה</Link>}
         </div>
         <div className="vd-bal">
           <small>{['locked', 'releasing', 'disputed', 'released'].includes(deal.status) ? 'יתרה בכספת' : 'סכום העסקה'}</small>

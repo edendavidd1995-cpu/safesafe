@@ -90,11 +90,13 @@ export function Header() {
         <div className="wrap top-in">
           <Link href="/" className="brand" aria-label="SafeSafe, דף הבית"><Mark /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></Link>
           <nav className="nav" aria-label="ראשי">
+            <Link href="/market/" aria-current={on('/market')}>קנייה ומכירה</Link>
             <Link href="/#how">איך זה עובד</Link>
             <Link href="/trust/" aria-current={on('/trust')}>הגנה ושאלות נפוצות</Link>
             {isAdmin && <Link href="/admin/" aria-current={on('/admin')} className="nav-admin">ניהול</Link>}
           </nav>
           <div className="top-end">
+            {!APP && <Link href="/market/" className="top-mk" aria-label="קנייה ומכירה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg></Link>}
             {!APP && <Link href="/deal/" className="btn btn-sell"><span className="hide-sm">פתיחת</span>עסקה בטוחה</Link>}
             {user === null || user === undefined
               ? <Link href="/login/" className="who-login">כניסה</Link>
@@ -119,7 +121,7 @@ export function Footer() {
       <div className="wrap foot-in">
         <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הכספת לכל עסקה בין אנשים. הכסף מחכה באמצע עד שכל הצדדים מאשרים.</p></div></div>
         <div className="foot-cols">
-          <div><h4>עסקאות</h4><Link href="/deal/">עסקה חדשה</Link><Link href="/join/">הצטרפות עם קוד</Link><Link href="/me/?tab=vaults">הכספות שלי</Link></div>
+          <div><h4>עסקאות</h4><Link href="/deal/">עסקה חדשה</Link><Link href="/market/">קנייה ומכירה</Link><Link href="/market/sell/">מכירה חדשה</Link><Link href="/join/">הצטרפות עם קוד</Link><Link href="/me/?tab=vaults">הכספות שלי</Link></div>
           <div><h4>החשבון</h4><Link href="/me/">האזור האישי</Link><Link href="/me/?tab=activity">פעולות ותנועות</Link><Link href="/me/?tab=profile">חשבון ואימות</Link></div>
           <div><h4>עזרה</h4><Link href="/#how">איך זה עובד</Link><Link href="/trust/#faq">שאלות נפוצות</Link><Link href="/trust/#disputes">מחלוקות</Link><Link href="/me/?tab=support">צ׳אט תמיכה</Link></div>
           <div><h4>מידע משפטי</h4><Link href="/terms/">תקנון</Link><Link href="/privacy/">מדיניות פרטיות</Link><Link href="/accessibility/">הצהרת נגישות</Link></div>
@@ -135,7 +137,7 @@ export function Footer() {
 
 const TABS = [
   ['/', 'בית', <path key="h" d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />],
-  ['/join/', 'קוד', <><rect key="a" x="3.5" y="7" width="17" height="10" rx="2.5" /><path key="b" d="M7.5 12h.01M12 12h.01M16.5 12h.01" /></>],
+  ['/market/', 'קנייה', <><path key="a" d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path key="b" d="M9 8a3 3 0 0 1 6 0" /></>],
   ['/deal/', 'עסקה', null],
   ['/me/?tab=vaults', 'כספות', <><rect key="a" x="5" y="4" width="14" height="16" rx="2.5" /><path key="b" d="M9 9h6M9 13h6M9 17h3" /></>],
   ['/me/?tab=profile', 'החשבון', <><circle key="a" cx="12" cy="9" r="3.6" /><path key="b" d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" /></>],

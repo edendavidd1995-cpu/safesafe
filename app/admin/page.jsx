@@ -5,21 +5,22 @@ import { useSearchParams } from 'next/navigation';
 import { sb, errText } from '@/lib/supabase';
 import { ils, num, dateRange, dShort, dTime, orderStatus, steps, CATS, ACTION_HE, FLAG_HE, off, daysUntil, initials, ago, feeSplit , VAULT_STATUS, ROLE_HE } from '@/lib/util';
 import { useApp } from '@/components/App';
+import { MCATS, ITEM_STATUS, DELIVERY_HE, photoUrl, fieldValue } from '@/lib/market';
 import { Loading, Empty, Glyph } from '@/components/Bits';
 
-const TABS = [['vaults', 'כספות ומחלוקות'], ['review', 'אימות זהות'], ['overview', 'סקירה'], ['users', 'משתמשים'], ['support', 'פניות תמיכה'], ['log', 'יומן פעולות'], ['settings', 'הגדרות ועמלה']];
+const TABS = [['vaults', 'כספות ומחלוקות'], ['market', 'מודעות לבדיקה'], ['review', 'אימות זהות'], ['overview', 'סקירה'], ['users', 'משתמשים'], ['support', 'פניות תמיכה'], ['log', 'יומן פעולות'], ['settings', 'הגדרות ועמלה']];
 const REJECT = ['האסמכתא לא תואמת לפרטים', 'הפריט לא ניתן להעברה לפי תנאי הספק', 'מחיר גבוה ממה ששולם', 'מסמך שכבר הועלה בעבר', 'חשד להונאה', 'פרטים חסרים'];
 
 export default function Page() { return <Suspense fallback={<Loading />}><Admin /></Suspense>; }
 
 function Admin() {
   const { user, isAdmin, profile, toast, refreshStats } = useApp();
-  const tab = useSearchParams().get('tab') || 'overview';
+  const tab = useSearchParams().get('tab') || 'vaults';
   const [d, setD] = useState(null);
 
   const load = useCallback(async () => {
     const O = '*, listing:listings(*), buyer:profiles!orders_buyer_id_fkey(id,display_name), seller:profiles!orders_seller_id_fkey(id,display_name,id_status)';
-    const [l, o, ds, u, s, lg, docs, pv] = await Promise.all([
+    const [l, o, ds, u, s, lg, docs, pv, ip] = await Promise.all([
       sb.from('listings').select('*, seller:profiles!listings_seller_id_fkey(*)').order('created_at', { ascending: false }),
       sb.from('orders').select(O).order('created_at', { ascending: false }),
       sb.from('disputes').select('*').order('created_at', { ascending: false }),
@@ -28,8 +29,9 @@ function Admin() {
       sb.from('audit_log').select('*, actor:profiles!audit_log_actor_id_fkey(display_name)').order('created_at', { ascending: false }).limit(200),
       sb.from('documents').select('*').order('created_at', { ascending: false }),
       sb.from('profile_private').select('id,legal_name,id_number,phone'),
+      sb.from('items').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     ]);
-    setD({ listings: l.data || [], orders: o.data || [], disputes: ds.data || [], users: (u.data || []).map(x => ({ ...x, priv: (pv.data || []).find(p => p.id === x.id) })), support: s.data || [], log: lg.data || [], docs: docs.data || [] });
+    setD({ listings: l.data || [], orders: o.data || [], disputes: ds.data || [], users: (u.data || []).map(x => ({ ...x, priv: (pv.data || []).find(p => p.id === x.id) })), support: s.data || [], log: lg.data || [], docs: docs.data || [], itemsPending: ip.count || 0 });
   }, []);
   useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
 
@@ -44,14 +46,14 @@ function Admin() {
   const unread = new Set(d.support.filter(m => !m.from_staff).map(m => m.thread_user));
   const lastStaff = {}; d.support.forEach(m => { if (m.from_staff) lastStaff[m.thread_user] = m.created_at; });
   const waiting = [...unread].filter(u => { const last = d.support.filter(m => m.thread_user === u).at(-1); return last && !last.from_staff; });
-  const cnt = { listings: d.listings.filter(l => l.promoted && l.status === 'active').length, review: queue.length + idq.length, disputes: open.length, support: waiting.length, orders: d.orders.filter(o => flags(o).some(f => f[0] !== 'ok')).length };
+  const cnt = { market: d.itemsPending, listings: d.listings.filter(l => l.promoted && l.status === 'active').length, review: queue.length + idq.length, disputes: open.length, support: waiting.length, orders: d.orders.filter(o => flags(o).some(f => f[0] !== 'ok')).length };
   const ctx = { d, run, load, queue, open, idq, waiting };
 
   return (
     <div className="wrap dash">
       <nav className="side" aria-label="פאנל ניהול">
         <div className="me-id"><span className="avatar lg" style={{ background: 'var(--ink)' }}>⚙</span><div><b>פאנל ניהול</b><small>צוות SafeSafe</small></div></div>
-        {TABS.map(([k, t]) => <Link key={k} href={`/admin/?tab=${k}`} aria-current={tab === k ? 'page' : undefined}><span>{t}</span>{cnt[k] ? <span className={`pill ${['review', 'disputes', 'support'].includes(k) ? 'hot' : ''}`}>{cnt[k]}</span> : null}</Link>)}
+        {TABS.map(([k, t]) => <Link key={k} href={`/admin/?tab=${k}`} aria-current={tab === k ? 'page' : undefined}><span>{t}</span>{cnt[k] ? <span className={`pill ${['review', 'disputes', 'support', 'market'].includes(k) ? 'hot' : ''}`}>{cnt[k]}</span> : null}</Link>)}
       </nav>
       <div className="dash-main">
         {tab === 'overview' && <Overview {...ctx} />}
@@ -59,6 +61,7 @@ function Admin() {
         {tab === 'orders' && <Orders {...ctx} />}
         {tab === 'disputes' && <Disputes {...ctx} />}
         {tab === 'vaults' && <AdminVaults run={run} />}
+        {tab === 'market' && <AdminMarket run={run} />}
         {tab === 'users' && <Users {...ctx} />}
         {tab === 'support' && <SupportAdmin {...ctx} />}
         {tab === 'log' && <Log {...ctx} />}
@@ -356,5 +359,58 @@ function AdminVaults({ run }) {
         <div className="actions"><button className="btn sm vault" onClick={() => decide(r, 'release')}>שחרור למקבל</button><button className="btn sm ghost" onClick={() => decide(r, 'refund')}>החזר למשלם</button></div></div>)}</>}
     <h2 style={{ fontSize: 22, margin: '20px 0 10px' }}>כל העסקאות</h2>
     {rows.map(r => <Link key={r.id} href={`/vault/?id=${r.id}`} className="lrow" style={{ textDecoration: 'none', color: 'inherit' }}><div className="grow"><b>{r.title}</b><span className="muted">{r.vault_no || r.code} · {(VAULT_STATUS[r.status] || [r.status])[0]}</span></div><b className="num">{ils(r.amount)}</b></Link>)}
+  </>;
+}
+
+const ITEM_REJECT = ['חסרים מסמכים שמוכיחים בעלות או הזמנה', 'התמונות לא ברורות או לא של הפריט', 'התיאור חסר או לא תואם למסמכים', 'המחיר גבוה ממה ששולם', 'פריט אסור למכירה'];
+function AdminMarket({ run }) {
+  const [rows, setRows] = useState(null);
+  const [docs, setDocs] = useState([]);
+  const [proofOk, setProofOk] = useState({});
+  const [filter, setFilter] = useState('pending');
+  const load = useCallback(async () => {
+    const { data } = await sb.from('items').select('*, seller:profiles!items_seller_id_fkey(id,display_name,id_status,phone_verified,sales_count,created_at)').order('created_at', { ascending: false });
+    setRows(data || []);
+    const ids = (data || []).map(r => r.id);
+    if (ids.length) { const { data: dd } = await sb.from('documents').select('*').in('item_id', ids); setDocs(dd || []); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  if (rows === null) return <Loading />;
+  const list = rows.filter(r => filter === 'all' || r.status === filter);
+  const decide = async (r, ok) => {
+    let reason = null;
+    if (!ok) { reason = prompt('סיבת הדחייה (המוכר יראה אותה):\n' + ITEM_REJECT.map((x, i) => `${i + 1}. ${x}`).join('\n'), ITEM_REJECT[0]); if (!reason) return; if (/^[1-5]$/.test(reason.trim())) reason = ITEM_REJECT[+reason - 1]; }
+    if (await run('item_review', { p_item: r.id, p_ok: ok, p_reason: reason, p_proof_ok: !!proofOk[r.id] }, ok ? 'המודעה פורסמה' : 'המוכר קיבל בקשה לתיקון')) load();
+  };
+  return <>
+    <h1>מודעות</h1>
+    <p className="muted" style={{ marginTop: -8 }}>מודעה עולה לאוויר רק אחרי אישור. בדקו שהתמונות, התיאור והמסמכים מתאימים זה לזה.</p>
+    <div className="vh-filter">{[['pending', 'לבדיקה'], ['active', 'באוויר'], ['reserved', 'בכספת'], ['rejected', 'נדחו'], ['all', 'הכול']].map(([k, t]) => <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>{t} ({k === 'all' ? rows.length : rows.filter(r => r.status === k).length})</button>)}</div>
+    {list.length ? list.map(r => {
+      const c = MCATS[r.category] || MCATS.other, s = r.seller || {}, dd = docs.filter(x => x.item_id === r.id);
+      const ck = [
+        [r.photos.length > 0, `${r.photos.length} תמונות`],
+        [dd.length > 0 || !c.needProof, dd.length ? `${dd.length} מסמכים צורפו` : c.needProof ? 'לא צורפו מסמכים (חובה בקטגוריה)' : 'לא צורפו מסמכים'],
+        [!dd.some(x => x.duplicate_of), dd.some(x => x.duplicate_of) ? 'מסמך זהה כבר הועלה בעבר' : 'המסמכים לא הועלו בעבר'],
+        [!r.original_price || r.price <= r.original_price, r.original_price ? `שולם ${ils(r.original_price)}, מבוקש ${ils(r.price)}` : 'לא צוין מחיר מקור'],
+        [s.id_status === 'verified', s.id_status === 'verified' ? 'זהות המוכר אומתה' : 'זהות המוכר עוד לא אומתה'],
+      ];
+      return <article className="order" key={r.id}>
+        <div className="order-head"><div><span className="kicker" style={{ margin: 0 }}>{c.he} · {ago(r.created_at)} · {(ITEM_STATUS[r.status] || [r.status])[0]}</span><h3><Link href={`/market/item/?id=${r.id}`}>{r.title}</Link></h3>
+          <div className="meta"><span>מוכר: {s.display_name} · {s.sales_count || 0} מכירות</span>{r.city && <span>{r.city}</span>}<span>{r.delivery.map(x => DELIVERY_HE[x]).join(', ')}</span></div></div>
+          <div className="actions"><span className="chip mono">{ils(r.price)}</span></div></div>
+        <div className="mk-adm-photos">{r.photos.map(p => <a key={p} href={photoUrl(p)} target="_blank" rel="noopener"><img src={photoUrl(p)} alt="" /></a>)}</div>
+        <p style={{ whiteSpace: 'pre-line', fontSize: 15 }}>{r.description}</p>
+        {Object.keys(r.details || {}).length > 0 && <p className="muted" style={{ fontSize: 14 }}>{c.fields.filter(f => r.details[f[0]]).map(f => `${f[1]}: ${fieldValue(f, r.details[f[0]])}`).join(' · ')}</p>}
+        <ul className="ck">{ck.map((x, i) => <li key={i} className={x[0] ? 'y' : 'n'}><i>{x[0] ? '✓' : '✕'}</i>{x[1]}</li>)}</ul>
+        <DocLinks docs={dd.map(x => ({ ...x, file_name: `${x.label || 'מסמך'}: ${x.file_name}` }))} />
+        {r.reject_reason && <p className="muted">סיבת דחייה קודמת: {r.reject_reason}</p>}
+        {['pending', 'rejected', 'active'].includes(r.status) && <div className="actions">
+          {r.status !== 'active' && <label className="check" style={{ alignItems: 'center' }}><input type="checkbox" checked={!!proofOk[r.id]} onChange={e => setProofOk({ ...proofOk, [r.id]: e.target.checked })} /> המסמכים נבדקו ותקינים</label>}
+          {r.status !== 'active' && <button className="btn sm vault" onClick={() => decide(r, true)}>אישור ופרסום</button>}
+          <button className="btn sm danger" onClick={() => decide(r, false)}>{r.status === 'active' ? 'הורדה ובקשת תיקון' : 'דחייה'}</button>
+        </div>}
+      </article>;
+    }) : <Empty>אין מודעות ברשימה הזו.</Empty>}
   </>;
 }
