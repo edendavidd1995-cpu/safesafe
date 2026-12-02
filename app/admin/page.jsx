@@ -7,7 +7,7 @@ import { ils, num, dateRange, dShort, dTime, orderStatus, steps, CATS, ACTION_HE
 import { useApp } from '@/components/App';
 import { Loading, Empty, Glyph } from '@/components/Bits';
 
-const TABS = [['vaults', 'כספות'], ['overview', 'סקירה'], ['review', 'מודעות לבדיקה'], ['listings', 'מודעות פעילות'], ['orders', 'עסקאות'], ['disputes', 'מחלוקות'], ['users', 'משתמשים'], ['support', 'פניות תמיכה'], ['log', 'יומן פעולות'], ['settings', 'הגדרות ועמלה']];
+const TABS = [['vaults', 'כספות ומחלוקות'], ['review', 'אימות זהות'], ['overview', 'סקירה'], ['users', 'משתמשים'], ['support', 'פניות תמיכה'], ['log', 'יומן פעולות'], ['settings', 'הגדרות ועמלה']];
 const REJECT = ['האסמכתא לא תואמת לפרטים', 'הפריט לא ניתן להעברה לפי תנאי הספק', 'מחיר גבוה ממה ששולם', 'מסמך שכבר הועלה בעבר', 'חשד להונאה', 'פרטים חסרים'];
 
 export default function Page() { return <Suspense fallback={<Loading />}><Admin /></Suspense>; }
@@ -99,7 +99,7 @@ function Overview({ d, queue, open, idq, waiting }) {
       {queue.length > 0 && <div className="todo"><span><span className="chip warn">בדיקה</span> {queue.length} מודעות מחכות לאישור</span><Link className="btn sm ghost" href="/admin/?tab=review">לבדיקה</Link></div>}
       {idq.length > 0 && <div className="todo"><span><span className="chip warn">זהות</span> {idq.length} תעודות מזהות לאימות</span><Link className="btn sm ghost" href="/admin/?tab=review">לאימות</Link></div>}
       {open.map(x => { const o = d.orders.find(y => y.id === x.order_id); return <div className="todo" key={x.id}><span><span className="chip bad">מחלוקת</span> {o?.listing?.title}: {o?.buyer?.display_name} מול {o?.seller?.display_name}</span><Link className="btn sm ghost" href="/admin/?tab=disputes">להכרעה</Link></div>; })}
-      {att.filter(o => !o.frozen).map(o => <div className="todo" key={o.id}><span><span className={`chip ${flags(o)[0][0]}`}>{flags(o)[0][1]}</span> {o.listing.title} · {o.ref}</span><Link className="btn sm ghost" href={`/order/?id=${o.id}`}>לעסקה</Link></div>)}
+      {att.filter(o => !o.frozen).map(o => <div className="todo" key={o.id}><span><span className={`chip ${flags(o)[0][0]}`}>{flags(o)[0][1]}</span> {o.listing.title} · {o.ref}</span></div>)}
       {waiting.length > 0 && <div className="todo"><span><span className="chip signal">תמיכה</span> {waiting.length} פניות ממתינות לתשובה</span><Link className="btn sm ghost" href="/admin/?tab=support">למענה</Link></div>}
       {!queue.length && !idq.length && !open.length && !att.length && !waiting.length && <p className="muted">אין כרגע משהו שמחכה.</p>}
     </section>
@@ -163,7 +163,7 @@ function Orders({ d, run }) {
       <tbody>{list.map(o => {
         const l = o.listing, st = orderStatus(o), fl = flags(o), live = !o.refunded && o.step < 4;
         return <tr key={o.id}>
-          <td><Link className="mono" href={`/order/?id=${o.id}`}>{o.ref}</Link></td>
+          <td><span className="mono">{o.ref}</span></td>
           <td><b>{l?.title}</b><div className="muted" style={{ fontSize: 13 }}>{l?.city}</div></td>
           <td className="num">{l && dShort(l.starts_on)}</td>
           <td>{o.buyer?.display_name} → {o.seller?.display_name}</td>
@@ -279,7 +279,7 @@ function ActiveListings({ d, run }) {
     <section className="card"><div className="tbl-wrap"><table className="tbl">
       <thead><tr><th>מודעה</th><th>קטגוריה</th><th>תאריך</th><th>מוכר</th><th>מחיר</th><th>סטטוס</th><th></th></tr></thead>
       <tbody>{list.map(l => <tr key={l.id}>
-        <td><Link href={`/item/?id=${l.id}`}><b>{l.title}</b></Link><div className="muted" style={{ fontSize: 13 }}>{l.city}</div></td>
+        <td><b>{l.title}</b><div className="muted" style={{ fontSize: 13 }}>{l.city}</div></td>
         <td>{CATS[l.category].he}</td>
         <td className="num">{dShort(l.starts_on)}</td>
         <td>{l.seller?.display_name}</td>

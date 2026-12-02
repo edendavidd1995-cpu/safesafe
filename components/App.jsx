@@ -78,12 +78,12 @@ export function Header() {
       {!APP && <div className="ledger" role="note">
         <div className="wrap ledger-in">
           <span className="ledger-dot" aria-hidden="true" />
-          <span>מוחזק כרגע בנאמנות <b className="mono">{stats ? ils(stats.in_escrow) : '—'}</b></span>
+          <span>הכסף משתחרר רק כשכל הצדדים מאשרים</span>
           <span className="sep" aria-hidden="true">/</span>
-          <span>עסקאות שהושלמו <b className="mono">{stats ? num(stats.completed) : '—'}</b></span>
+          <span>כל משתמש מאומת בתעודת זהות</span>
           <span className="sep hide-sm" aria-hidden="true">/</span>
-          <span className="hide-sm">הכסף עובר למוכר רק אחרי שהקונה קיבל</span>
-          <span className="ledger-demo">גרסת הדגמה · התשלום מדומה</span>
+          <span className="hide-sm">מחלוקת? הצוות שלנו מכריע</span>
+          <span className="ledger-demo hide-sm">גרסת הדגמה · התשלום מדומה</span>
         </div>
       </div>}
       <header className="top">
@@ -117,11 +117,11 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap foot-in">
-        <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הכספת לכל עסקה בין אנשים. הכסף מחכה באמצע עד שהקונה מאשר שקיבל.</p></div></div>
+        <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הכספת לכל עסקה בין אנשים. הכסף מחכה באמצע עד שכל הצדדים מאשרים.</p></div></div>
         <div className="foot-cols">
           <div><h4>עסקאות</h4><Link href="/deal/">עסקה חדשה</Link><Link href="/join/">הצטרפות עם קוד</Link><Link href="/me/?tab=vaults">הכספות שלי</Link></div>
           <div><h4>החשבון</h4><Link href="/me/">האזור האישי</Link><Link href="/me/?tab=activity">פעולות ותנועות</Link><Link href="/me/?tab=profile">חשבון ואימות</Link></div>
-          <div><h4>עזרה</h4><Link href="/#how">איך זה עובד</Link><Link href="/trust/#faq">שאלות נפוצות</Link><Link href="/me/?tab=support">צ׳אט תמיכה</Link></div>
+          <div><h4>עזרה</h4><Link href="/#how">איך זה עובד</Link><Link href="/trust/#faq">שאלות נפוצות</Link><Link href="/trust/#disputes">מחלוקות</Link><Link href="/me/?tab=support">צ׳אט תמיכה</Link></div>
           <div><h4>מידע משפטי</h4><Link href="/terms/">תקנון</Link><Link href="/privacy/">מדיניות פרטיות</Link><Link href="/accessibility/">הצהרת נגישות</Link></div>
         </div>
       </div>
@@ -135,8 +135,8 @@ export function Footer() {
 
 const TABS = [
   ['/', 'בית', <path key="h" d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />],
-  ['/search/', 'חיפוש', <><circle key="a" cx="11" cy="11" r="6.5" /><path key="b" d="m20 20-4.2-4.2" /></>],
-  ['/sell/', 'מכירה', null],
+  ['/join/', 'קוד', <><rect key="a" x="3.5" y="7" width="17" height="10" rx="2.5" /><path key="b" d="M7.5 12h.01M12 12h.01M16.5 12h.01" /></>],
+  ['/deal/', 'עסקה', null],
   ['/me/?tab=vaults', 'כספות', <><rect key="a" x="5" y="4" width="14" height="16" rx="2.5" /><path key="b" d="M9 9h6M9 13h6M9 17h3" /></>],
   ['/me/?tab=profile', 'החשבון', <><circle key="a" cx="12" cy="9" r="3.6" /><path key="b" d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" /></>],
 ];

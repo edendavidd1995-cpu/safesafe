@@ -2,9 +2,14 @@ import './globals.css';
 import { AppProvider, Header, Footer } from '@/components/App';
 import { APP } from '@/lib/native';
 
+const SITE_URL = 'https://safesafe.vercel.app';
+const DESC = 'הכספת לעסקאות בין אנשים שלא מכירים. הכסף נעול בכספת ומשתחרר רק כשכל הצדדים מאשרים: קנייה ומכירה, שירותים, פיקדונות והלוואות.';
 export const metadata = {
-  title: 'SafeSafe · הכספת לכל עסקה בין אנשים',
-  description: 'קונים מאנשים, סומכים על הכספת. הקונה משלם ל-SafeSafe, והכסף עובר למוכר רק כשהקונה מאשר שקיבל: יד שנייה, רכבים, בעלי מקצוע, הזמנות וכרטיסים.',
+  metadataBase: new URL(SITE_URL),
+  title: 'SafeSafe · בטוח שזה בטוח',
+  description: DESC,
+  openGraph: { type: 'website', locale: 'he_IL', siteName: 'SafeSafe', title: 'SafeSafe · בטוח שזה בטוח', description: DESC, images: [{ url: '/og.png', width: 1200, height: 630, alt: 'SafeSafe, הכספת לעסקאות בין אנשים' }] },
+  twitter: { card: 'summary_large_image', title: 'SafeSafe · בטוח שזה בטוח', description: DESC, images: ['/og.png'] },
 };
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#06140E', viewportFit: 'cover', ...(APP ? { maximumScale: 1, userScalable: false } : {}) };
 

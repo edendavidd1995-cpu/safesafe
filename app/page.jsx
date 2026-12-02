@@ -1,12 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ils, num } from '@/lib/util';
-import { useApp } from '@/components/App';
+import { ils } from '@/lib/util';
 
 // Landing page: SafeSafe = the vault for deals between people who met online.
 export default function Home() {
-  const { stats } = useApp();
   return (
     <>
       {/* hero: the vault at night */}
@@ -44,55 +42,55 @@ export default function Home() {
       <section className="wrap lp-sec" id="how">
         <div className="lp-text">
           <span className="kicker">איך זה עובד</span>
-          <h2>ארבעה צעדים, והכסף שלכם מוגן לאורך כל הדרך</h2>
+          <h2>ארבעה צעדים, והכסף מוגן לאורך כל הדרך</h2>
           <ol className="lp-steps">
-            <li><b>פותחים עסקה</b><span>מה קונים, כמה זה עולה והטלפון של המוכר. המוכר מקבל הודעה ומאשר.</span></li>
-            <li><b>משלמים לכספת</b><span>הכסף ננעל אצל חברת סליקה מורשית. המוכר רואה שהוא מחכה לו, אבל לא יכול לגעת בו.</span></li>
-            <li><b>מקבלים ובודקים</b><span>במסירה, בשליח או בדואר. יש זמן לבדוק שהכול תקין.</span></li>
-            <li><b>הכסף משתחרר</b><span>מאשרים שקיבלתם, והכסף עובר למוכר. לא קיבלתם? הכסף חוזר אליכם.</span></li>
+            <li><b>פותחים עסקה</b><span>על מה העסקה, כמה היא עולה וכמה זמן הכסף יישאר בכספת. מקבלים קוד וקישור ושולחים לצד השני בוואטסאפ.</span></li>
+            <li><b>שני הצדדים מאשרים</b><span>הצד השני רואה בדיוק את אותם תנאים. הוא מאשר, דוחה או מציע שינוי, והכסף לא זז עד שכולם הסכימו.</span></li>
+            <li><b>הכסף ננעל בכספת</b><span>המשלם מפקיד בכרטיס, בהעברה, בביט או ב-Apple Pay. המקבל רואה שהכסף מחכה לו, אבל אף אחד לא יכול לגעת בו.</span></li>
+            <li><b>משחררים ומושכים</b><span>כשהעסקה הושלמה, כל הצדדים מאשרים והכסף עובר למקבל, ישר לחשבון הבנק. משהו השתבש? פותחים מחלוקת והכסף נשאר נעול.</span></li>
           </ol>
         </div>
         <VaultArt />
       </section>
 
-      {/* buyer / seller */}
+      {/* payer / payee */}
       <section className="wrap lp-sec rev">
         <div className="lp-text">
-          <span className="kicker">לקונים</span>
+          <span className="kicker">למי שמשלם</span>
           <h2>לא צריך לסמוך על מישהו שלא פגשתם</h2>
-          <p>רוב ההונאות ברשת מתחילות ב"תעביר לי ואשלח לך". ב-SafeSafe הכסף לא מגיע למוכר עד שאתם מאשרים שקיבלתם, אז אין לו סיבה לעקוץ ואין לו איך.</p>
-          <ul className="lp-checks"><li>החזר מלא אם לא קיבלתם</li><li>זמן לבדוק לפני שהכסף משתחרר</li><li>כל מוכר מאומת בתעודה ובטלפון</li></ul>
+          <p>רוב ההונאות ברשת מתחילות ב"תעביר לי ואשלח לך". ב-SafeSafe הכסף לא מגיע לצד השני עד שאתם מאשרים שקיבלתם מה שסיכמתם, אז אין לו סיבה לעקוץ ואין לו איך.</p>
+          <ul className="lp-checks"><li>הכסף נעול עד שאתם מאשרים</li><li>משהו לא בסדר? הכסף נשאר נעול עד הכרעה</li><li>הצד השני מאומת בתעודה ובטלפון</li></ul>
         </div>
         <div className="lp-card">
           <span className="lp-card-tag t-ok">✓ הכסף בכספת</span>
           <b className="num">{ils(2900)}</b>
           <span>אייפון 15 פרו · ממתין למסירה</span>
           <div className="lp-bar"><i style={{ width: '50%' }} /></div>
-          <small>שולם · <b>נעול</b> · נמסר · שוחרר</small>
+          <small>אושר · <b>נעול</b> · שוחרר · נמשך</small>
         </div>
       </section>
 
       <section className="wrap lp-sec">
         <div className="lp-text">
-          <span className="kicker">למוכרים</span>
+          <span className="kicker">למי שמקבל את הכסף</span>
           <h2>יודעים שהכסף קיים לפני שמוסרים</h2>
-          <p>נגמרו ההעברות שחוזרות, הצ'קים בלי כיסוי והקונים שנעלמים. ברגע שהקונה משלם, אתם רואים שהכסף נעול בכספת ומחכה לכם.</p>
-          <ul className="lp-checks"><li>הכסף נעול לפני המסירה</li><li>העברה ישירה לחשבון הבנק שלכם</li><li>עמלה רק כשהעסקה מצליחה</li></ul>
+          <p>מוכרים, בעלי מקצוע ומשכירי דירות: נגמרו ההעברות שחוזרות, הצ'קים בלי כיסוי והלקוחות שנעלמים. ברגע שהצד השני מפקיד, אתם רואים שהכסף נעול בכספת ומחכה לכם.</p>
+          <ul className="lp-checks"><li>הכסף נעול לפני שמתחילים</li><li>העברה ישירה לחשבון הבנק שלכם</li><li>מחליטים יחד מי משלם את העמלה</li></ul>
         </div>
         <div className="lp-card">
-          <span className="lp-card-tag t-vault">התקבל תשלום בכספת</span>
-          <b className="num">{ils(1450)}</b>
-          <span>אופניים חשמליים · הקונה שילם</span>
-          <div className="lp-bar"><i style={{ width: '25%' }} /></div>
-          <small>הכסף ישתחרר אליכם אחרי שהקונה יאשר</small>
+          <span className="lp-card-tag t-vault">הכסף הופקד בכספת</span>
+          <b className="num">{ils(12000)}</b>
+          <span>שיפוץ מטבח, שלב 1 · נעול 14 ימים</span>
+          <div className="lp-bar"><i style={{ width: '35%' }} /></div>
+          <small>הכסף ישתחרר אליכם כשכל הצדדים יאשרו</small>
         </div>
       </section>
 
-      {/* numbers */}
+      {/* facts */}
       <section className="wrap lp-nums">
-        <div><b className="num">{stats ? ils(stats.protected) : '—'}</b><small>עברו דרך הכספת</small></div>
-        <div><b className="num">{stats ? ils(stats.in_escrow) : '—'}</b><small>מוחזקים בכספת עכשיו</small></div>
-        <div><b className="num">{stats ? num(stats.completed) : '—'}</b><small>עסקאות שהושלמו</small></div>
+        <div><b className="num">3%</b><small>עמלה כוללת, ומחליטים יחד מי משלם</small></div>
+        <div><b className="num">₪0</b><small>לפתוח עסקה ולהזמין את הצד השני</small></div>
+        <div><b className="num">עד 365 ימים</b><small>הכסף נעול כמה זמן שתבחרו</small></div>
       </section>
 
       {/* important */}
@@ -119,7 +117,7 @@ function VaultArt() {
         </g>
         <rect x="186" y="46" width="10" height="28" rx="3" fill="currentColor" /><rect x="186" y="126" width="10" height="28" rx="3" fill="currentColor" />
       </svg>
-      <span className="lp-art-pill">נעול 🔒</span>
+      <span className="lp-art-pill">נעול בכספת</span>
     </div>
   );
 }

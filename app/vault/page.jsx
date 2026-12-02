@@ -54,7 +54,7 @@ function Vault() {
   };
   const copy = async t => { try { await navigator.clipboard.writeText(t); toast('הועתק', 'ok'); } catch { toast(t); } };
   const share = (code, url) => {
-    const text = `הוזמנת לעסקה בטוחה ב-SafeSafe: ${deal.title}, ${ils(deal.amount)}. הקוד: ${code}\n${url}`;
+    const text = `הוזמנת לעסקה בכספת של SafeSafe\n${deal.title} · ${ils(deal.amount)}\nקוד העסקה: ${code}\nלבדיקת התנאים ואישור: ${url}`;
     if (navigator.share) navigator.share({ title: 'SafeSafe', text, url }).catch(() => {});
     else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
   };
