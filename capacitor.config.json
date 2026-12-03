@@ -2,14 +2,14 @@
   "appId": "il.co.safesafe.app",
   "appName": "SafeSafe",
   "webDir": "out",
-  "backgroundColor": "#06140E",
+  "backgroundColor": "#FFFFFF",
   "ios": {
     "contentInset": "never",
     "scheme": "SafeSafe",
     "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {
-    "SplashScreen": { "launchAutoHide": false, "launchShowDuration": 3000, "backgroundColor": "#06140E", "showSpinner": false },
+    "SplashScreen": { "launchAutoHide": false, "launchShowDuration": 3000, "backgroundColor": "#FFFFFF", "showSpinner": false },
     "StatusBar": { "style": "DARK", "overlaysWebView": true },
     "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
   }

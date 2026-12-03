@@ -9,16 +9,19 @@ import { CatIcon } from '@/components/Market';
 export default function Home() {
   return (
     <>
-      {/* hero: the vault at night */}
-      <section className="wrap nv-hero">
-        <span className="h3-kick">לעסקאות עם אנשים שלא מכירים מהאינטרנט</span>
-        <h1>בטוח שזה <em>בטוח</em>.</h1>
-        <p>לא מכירים את הצד השני? לא צריך. SafeSafe מחזיקה את הכסף ומשחררת אותו רק כשכולם מאשרים.</p>
-        <div className="lp-cta">
-          <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
-          <Link href="#how" className="btn lg ghost">איך זה עובד</Link>
+      {/* hero: sky, a sun-like vault dial rising over a wave */}
+      <section className="nv-sky">
+        <div className="wrap nv-hero">
+          <span className="h3-kick">לעסקאות עם אנשים שלא מכירים מהאינטרנט</span>
+          <h1>בטוח שזה <em>בטוח</em>.</h1>
+          <p>לא מכירים את הצד השני? לא צריך. SafeSafe מחזיקה את הכסף ומשחררת אותו רק כשכולם מאשרים.</p>
+          <div className="lp-cta">
+            <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
+            <Link href="#how" className="btn lg ghost">איך זה עובד</Link>
+          </div>
+          <VaultDial />
         </div>
-        <VaultDial />
+        <svg className="nv-wave" viewBox="0 0 1280 260" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 C 260 20, 520 30, 700 70 C 900 115, 1100 80, 1280 30 L1280 260 L0 260 Z" /></svg>
       </section>
 
       {/* what protects you */}
@@ -162,12 +165,12 @@ function VaultDial() {
     <div className="nv-stage" aria-label="דוגמה: כספת עם ספירה לאחור">
       <div className="nv-dial">
         <svg viewBox="0 0 380 380" aria-hidden="true">
-          <defs><linearGradient id="nvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#45DF86" /><stop offset="1" stopColor="#00A661" /></linearGradient></defs>
+          <defs><linearGradient id="nvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: 'var(--dial-a1)' }} /><stop offset="1" style={{ stopColor: 'var(--dial-a2)' }} /></linearGradient></defs>
           {Array.from({ length: 60 }, (_, i) => {
             const a = i * 6 * Math.PI / 180, r1 = 178, r2 = i % 5 ? 172 : 166;
-            return <line key={i} x1={190 + r1 * Math.sin(a)} y1={190 - r1 * Math.cos(a)} x2={190 + r2 * Math.sin(a)} y2={190 - r2 * Math.cos(a)} stroke={`rgba(160,255,200,${i % 5 ? .18 : .45})`} strokeWidth="2" />;
+            return <line key={i} x1={190 + r1 * Math.sin(a)} y1={190 - r1 * Math.cos(a)} x2={190 + r2 * Math.sin(a)} y2={190 - r2 * Math.cos(a)} strokeWidth="2" style={{ stroke: 'var(--dial-tick)', strokeOpacity: i % 5 ? .18 : .45 }} />;
           })}
-          <circle cx="190" cy="190" r={r} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="14" />
+          <circle cx="190" cy="190" r={r} fill="none" strokeWidth="14" style={{ stroke: 'var(--dial-track)' }} />
           <circle className="nv-arc" cx="190" cy="190" r={r} fill="none" stroke="url(#nvg)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 190 190)" />
         </svg>
         <div className="nv-in"><div><small>SS-100233</small><b className="num">{ils(2900)}</b><span><Ico d={I.lock} size={16} /> נעול · <span className="num" dir="ltr">{clock}</span></span></div></div>
