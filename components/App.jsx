@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { sb } from '@/lib/supabase';
 import { ils, num, initials } from '@/lib/util';
+import { ChatWidget } from '@/components/ChatWidget';
 import { Mark } from './Bits';
 import { APP, initNative, registerPush, tap, lockEnabled, unlock, onResumeAfter } from '@/lib/native';
 
@@ -113,6 +114,8 @@ export function Header() {
 export function Footer() {
   if (APP) return <TabBar />;
   return (
+    <>
+    <ChatWidget />
     <footer className="foot">
       <div className="wrap foot-in">
         <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הכספת לכל עסקה בין אנשים. הכסף מחכה באמצע עד שכל הצדדים מאשרים.</p></div></div>
@@ -128,6 +131,7 @@ export function Footer() {
         <span className="mono">© 2026 SafeSafe</span>
       </div>
     </footer>
+    </>
   );
 }
 

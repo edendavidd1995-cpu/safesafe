@@ -117,7 +117,7 @@ function Support() {
     <h1>צ׳אט תמיכה</h1>
     <section className="card stack">
       <div className="chat" ref={box}>
-        <div className="bubble staff">שלום! כאן צוות SafeSafe. כתבו לנו כל שאלה על קנייה, מכירה או עסקה פתוחה. אם זה דחוף ויש לכם צ׳ק-אין היום, ציינו את מספר העסקה.<time>צוות SafeSafe</time></div>
+        <div className="bubble staff">שלום! כאן צוות SafeSafe. כתבו לנו כל שאלה על עסקה, מודעה או אימות חשבון. אם זה על עסקה פתוחה, ציינו את מספר הכספת.<time>צוות SafeSafe</time></div>
         {msgs === null ? <Loading /> : msgs.map(m => <div key={m.id} className={`bubble ${m.from_staff ? 'staff' : 'me'}`}>{m.body}<time>{dTime(m.created_at)}{m.from_staff ? ' · צוות' : ''}</time></div>)}
       </div>
       <form className="composer" onSubmit={send}><input value={t} onChange={e => setT(e.target.value)} placeholder="כתבו הודעה…" aria-label="הודעה" maxLength={2000} /><button className="btn">שליחה</button></form>
