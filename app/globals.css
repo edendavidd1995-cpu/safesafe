@@ -1087,12 +1087,11 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}fieldset legend{font-w
 @media (max-width:520px){.hm-steps{grid-template-columns:1fr}}
 
 /* ===== Floating chat ===== */
-.cw-btn{position:fixed;left:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 16px;border:0;border-radius:999px;background:#3D6A96;color:#fff;font:600 16px var(--f-b,inherit);box-shadow:0 10px 28px -10px rgba(35,56,79,.55),0 2px 6px rgba(35,56,79,.18);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.cw-btn{position:fixed;left:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:8px;width:58px;height:58px;padding:0;justify-content:center;border:0;border-radius:50%;background:#3D6A96;color:#fff;font:600 16px var(--f-b,inherit);box-shadow:0 10px 28px -10px rgba(35,56,79,.55),0 2px 6px rgba(35,56,79,.18);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .cw-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px -10px rgba(35,56,79,.6),0 2px 6px rgba(35,56,79,.2)}
 .cw-btn:focus-visible{outline:3px solid #E9B86A;outline-offset:3px}
-.cw-btn[aria-expanded="true"]{width:56px;padding:0;justify-content:center}
 .cw-dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#E9B86A;border:2px solid #fff}
-.cw-panel{position:fixed;left:20px;bottom:88px;z-index:60;width:360px;max-width:calc(100vw - 32px);height:min(520px,calc(100vh - 120px));display:flex;flex-direction:column;background:#fff;color:#23384F;border:1px solid rgba(35,56,79,.12);border-radius:20px;box-shadow:0 24px 60px -20px rgba(35,56,79,.45);overflow:hidden;animation:cwIn .18s ease-out}
+.cw-panel{position:fixed;left:20px;bottom:90px;z-index:60;width:360px;max-width:calc(100vw - 32px);height:min(520px,calc(100vh - 120px));display:flex;flex-direction:column;background:#fff;color:#23384F;border:1px solid rgba(35,56,79,.12);border-radius:20px;box-shadow:0 24px 60px -20px rgba(35,56,79,.45);overflow:hidden;animation:cwIn .18s ease-out}
 @keyframes cwIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .cw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#EEF4FA;border-bottom:1px solid rgba(35,56,79,.08)}
 .cw-head b{display:block;font-size:17px}
@@ -1111,8 +1110,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}fieldset legend{font-w
 .cw-compose input{flex:1;min-width:0}
 .cw-compose .btn.block{width:100%;justify-content:center;text-align:center}
 @media (max-width:640px){
-  .cw-btn{left:14px;bottom:14px;height:52px}
-  .cw-btn[aria-expanded="true"]{width:52px}
+  .cw-btn{left:14px;bottom:14px;width:54px;height:54px}
   .cw-panel{left:8px;right:8px;width:auto;max-width:none;bottom:76px;height:min(560px,calc(100vh - 100px))}
 }
 @media print{.cw-btn,.cw-panel{display:none}}
