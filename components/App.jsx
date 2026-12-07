@@ -79,10 +79,6 @@ export function Header() {
         <div className="wrap ledger-in">
           <span className="ledger-dot" aria-hidden="true" />
           <span>הכסף משתחרר רק כשכל הצדדים מאשרים</span>
-          <span className="sep" aria-hidden="true">/</span>
-          <span>כל משתמש מאומת בתעודת זהות</span>
-          <span className="sep hide-sm" aria-hidden="true">/</span>
-          <span className="hide-sm">מחלוקת? הצוות שלנו מכריע</span>
           <span className="ledger-demo hide-sm">גרסת הדגמה · התשלום מדומה</span>
         </div>
       </div>}

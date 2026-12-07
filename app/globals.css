@@ -1059,3 +1059,29 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}fieldset legend{font-w
 :root[data-theme="sun"] .nv-stage{height:460px}
 :root[data-theme="sun"] .nv-wave{height:190px}
 @media (max-width:1100px){:root[data-theme="sun"] .nv-stage{height:auto}}
+
+/* ===== sober homepage (design 2) ===== */
+.hm-sky{position:relative;overflow:hidden;background:linear-gradient(180deg,#FFFFFF 0%,#F8EFE7 100%)}
+.hm-hero{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px;padding-block:clamp(48px,7vw,80px) 150px}
+.hm-text h1{font-size:clamp(48px,7vw,92px);font-weight:900;line-height:1.02;letter-spacing:-.03em}
+.hm-text p{font-size:clamp(18px,2vw,22px);margin-top:18px}
+.hm-text .lp-cta{justify-content:flex-start;margin-top:28px}
+.hm-art{position:relative;display:grid;place-items:center;min-height:380px}
+.hm-sun{position:absolute;width:400px;height:400px;max-width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#FBE3B8 0%,rgba(251,227,184,.5) 45%,rgba(251,227,184,0) 72%)}
+.hm-safe{position:relative;background:#fff;border-radius:40px;padding:30px;box-shadow:0 30px 60px -36px rgba(35,56,79,.5);color:var(--ink)}
+.hm-safe svg{display:block;width:clamp(180px,22vw,260px);height:auto}
+.hm-ring{stroke:var(--signal)}
+.hm-wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:130px;fill:#A8C9E5;z-index:0}
+.hm-sec{padding-block:64px}
+.hm-sec h2{text-align:center;font-size:clamp(30px,3.4vw,42px);font-weight:800;margin-bottom:26px}
+.hm-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.hm-steps li{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--rule);border-radius:20px;padding:22px}
+.hm-steps span{width:42px;height:42px;border-radius:50%;background:var(--signal-soft);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.hm-steps b{font-size:18px}
+.hm-alt{background:var(--vault-soft);padding-block:64px}
+.hm-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.hm-pills div{background:#fff;border:1px solid var(--rule);border-radius:24px;padding:30px;display:flex;flex-direction:column;gap:8px}
+.hm-pills i{width:54px;height:54px;border-radius:16px;background:var(--vault-soft);display:grid;place-items:center;margin-bottom:8px}
+.hm-pills b{font-size:22px}.hm-pills small{font-size:16px}
+@media (max-width:900px){.hm-hero{grid-template-columns:1fr;text-align:center;padding-bottom:120px}.hm-text .lp-cta{justify-content:center}.hm-art{min-height:300px;order:-1}.hm-steps{grid-template-columns:1fr 1fr}.hm-pills{grid-template-columns:1fr}}
+@media (max-width:520px){.hm-steps{grid-template-columns:1fr}}
