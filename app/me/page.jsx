@@ -13,40 +13,73 @@ import { VaultHome, VaultList, Activity } from '@/components/VaultHome';
 import { ItemCard } from '@/components/Market';
 import { unregisterPush, APP, biometry, lockEnabled, setLockEnabled, unlock } from '@/lib/native';
 
-const TABS = [['home', 'בית'], ['vaults', 'הכספות שלי'], ['items', 'המודעות שלי'], ['activity', 'פעולות ותנועות'], ['notifications', 'התראות'], ['profile', 'חשבון ואימות'], ['support', 'צ׳אט תמיכה']];
+const TITLES = { home: 'הכספות שלי', vaults: 'הכספות שלי', items: 'המודעות שלי', activity: 'פעולות ותנועות', notifications: 'התראות', profile: 'פרטים ואימות', support: 'צ׳אט עם התמיכה' };
+const RI = {
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16.5c.7-1.5 2-2.2 3.5-2.2s2.8.7 3.5 2.2M14.5 10h4M14.5 13.5h3"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><path d="M12 17h.01"/>',
+  law: '<path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  key: '<path d="M10 3H5v18h5"/><path d="M14 8l4 4-4 4M18 12H9"/>',
+};
+const RIco = ({ d }) => <i className="acc-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: d }} /></i>;
 
 export default function Page() { return <Suspense fallback={<Loading />}><Me /></Suspense>; }
 
 function Me() {
-  const { user, profile, priv, toast, unread } = useApp();
-  const tab = useSearchParams().get('tab') || 'home';
+  const { user, profile, priv, toast } = useApp();
+  const tab = useSearchParams().get('tab') || '';
   const router = useRouter();
   useEffect(() => { if (user === null) router.replace('/login/?next=/me/'); }, [user, router]);
 
   if (!user || !profile) return <Loading />;
-  const count = { notifications: unread };
-
   const logout = async () => { await unregisterPush(); await sb.auth.signOut(); toast('התנתקת'); router.push('/'); };
+  const own = tab === 'vaults' || tab === 'home';
 
   return (
-    <div className="wrap dash">
-      <nav className="side" aria-label="אזור אישי">
-        <div className="me-id"><span className="avatar lg">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : initials(profile.display_name)}</span><div><b>{profile.display_name}</b><small dir="ltr">{priv?.email}</small></div></div>
-        {TABS.map(([k, t]) => <Link key={k} href={`/me/?tab=${k}`} aria-current={tab === k ? 'page' : undefined}><span>{t}</span>{count[k] ? <span className="pill hot">{count[k]}</span> : null}</Link>)}
-        <button onClick={logout}>התנתקות</button>
-      </nav>
-      <div className="dash-main">
-        {needsOnboarding(profile) && <div className="banner" style={{ marginBottom: 16 }}><span><b>החשבון עוד לא מאומת.</b> צריך לאמת טלפון ותעודת זהות לפני שסוגרים עסקה.</span><Link href="/onboarding/" className="btn vault sm">להשלמת האימות</Link></div>}
-        {tab === 'home' && <VaultHome />}
-        {tab === 'vaults' && <VaultList />}
-        {tab === 'activity' && <Activity />}
-        {tab === 'items' && <MyItems />}
-        {tab === 'profile' && <Profile />}
-        {tab === 'support' && <Support />}
-        {tab === 'notifications' && <Notifications />}
-      </div>
+    <div className="wrap acc">
+      {needsOnboarding(profile) && tab !== 'profile' && <div className="banner" style={{ marginBottom: 16 }}><span><b>החשבון עוד לא מאומת.</b> צריך לאמת טלפון ותעודת זהות לפני שסוגרים עסקה.</span><Link href="/onboarding/" className="btn vault sm">להשלמת האימות</Link></div>}
+      {!tab && <AccountMenu onLogout={logout} />}
+      {tab && !own && <Link href="/me/" className="acc-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>החשבון</Link>}
+      {own && <VaultList />}
+      {tab === 'activity' && <Activity />}
+      {tab === 'items' && <MyItems />}
+      {tab === 'profile' && <Profile />}
+      {tab === 'support' && <Support />}
+      {tab === 'notifications' && <Notifications />}
     </div>
   );
+}
+
+function AccountMenu({ onLogout }) {
+  const { profile, priv, unread, isAdmin } = useApp();
+  const verified = !needsOnboarding(profile);
+  const rows = [
+    ['/me/?tab=items', RI.list, 'המודעות שלי'],
+    ['/me/?tab=notifications', RI.bell, 'התראות', unread ? `${unread} חדשות` : '', !!unread],
+    ['/me/?tab=activity', RI.doc, 'פעולות ותנועות'],
+    ['/me/?tab=profile', RI.id, 'פרטים ואימות', verified ? 'מאומת ✓' : 'צריך להשלים', !verified],
+    ['/me/?tab=support', RI.chat, 'צ׳אט עם התמיכה'],
+    ['/trust/', RI.help, 'הגנה ושאלות נפוצות'],
+    ['/terms/', RI.law, 'תקנון ופרטיות'],
+    ...(isAdmin ? [['/admin/', RI.gear, 'ניהול האתר']] : []),
+  ];
+  return <>
+    <div className="acc-id card">
+      <span className="avatar lg">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : initials(profile.display_name)}</span>
+      <div><b>{profile.display_name}</b><small dir="ltr">{priv?.email}</small>{verified && <span className="acc-ok">חשבון מאומת ✓</span>}</div>
+    </div>
+    <nav className="acc-list card" aria-label="החשבון">
+      {rows.map(([href, d, t, note, hot]) => (
+        <Link key={href} href={href}><RIco d={d} /><b>{t}</b>{note && <span className={hot ? 'acc-hot' : 'acc-note'}>{note}</span>}<svg className="acc-arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></Link>
+      ))}
+    </nav>
+    <button className="acc-out" onClick={onLogout}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: RI.key }} />יציאה</button>
+    <p className="acc-demo">גרסת הדגמה · התשלום מדומה</p>
+  </>;
 }
 
 function Profile() {

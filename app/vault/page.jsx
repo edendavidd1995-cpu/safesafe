@@ -89,8 +89,8 @@ function Vault() {
             <section className="vd-card vd-invite">
               <h2>הזמנת הצד השני</h2>
               <p className="muted">שלחו את הקוד או הקישור. אחרי ההרשמה, הקישור נפתח על הגדרות העסקה, והצד השני מאשר, דוחה או מציע שינוי.</p>
-              <div className="vd-code"><span dir="ltr">{deal.code}</span><button className="btn ghost sm" onClick={() => copy(deal.code)}>העתקת קוד</button></div>
-              <div className="actions"><button className="btn vault" onClick={() => share(deal.code, link)}>שיתוף בוואטסאפ</button><button className="btn ghost" onClick={() => copy(link)}>העתקת קישור</button></div>
+              <button className="btn vault lg" onClick={() => share(deal.code, link)}>שליחה בוואטסאפ</button>
+              <p className="vd-links">קוד: <b dir="ltr" className="num">{deal.code}</b> · <button className="link" onClick={() => copy(deal.code)}>העתקת קוד</button> · <button className="link" onClick={() => copy(link)}>העתקת קישור</button></p>
               {linkThird && <div className="vd-third"><b>קוד לצד ג׳{deal.third_name ? ` (${deal.third_name})` : ''}:</b> <span dir="ltr" className="num">{deal.third_code}</span> <button className="link" onClick={() => share(deal.third_code, linkThird)}>שיתוף</button></div>}
             </section>
           )}
@@ -101,9 +101,8 @@ function Vault() {
               <h2>{deal.version > 1 ? `הוצעו תנאים מעודכנים (גרסה ${deal.version})` : 'עברו על התנאים ואשרו'}</h2>
               <div className="actions">
                 <button className="btn vault lg" disabled={busy} onClick={() => call('vault_respond', { p_deal: deal.id, p_action: 'approve' }, 'אישרת את התנאים')}>אישור העסקה</button>
-                {me.role !== 'third' && <button className="btn ghost lg" onClick={() => setModal('edit')}>הצעת שינוי</button>}
-                <button className="btn ghost lg danger" onClick={() => confirm('לדחות את העסקה?') && call('vault_respond', { p_deal: deal.id, p_action: 'reject' }, 'העסקה נדחתה')}>דחייה</button>
               </div>
+              <p className="vd-links">{me.role !== 'third' && <><button className="link" onClick={() => setModal('edit')}>הצעת שינוי</button> · </>}<button className="link danger" onClick={() => confirm('לדחות את העסקה?') && call('vault_respond', { p_deal: deal.id, p_action: 'reject' }, 'העסקה נדחתה')}>דחיית העסקה</button></p>
             </section>
           )}
           {me && open && me.approved_version === deal.version && <div className="banner ok"><span>אישרת את התנאים. ממתינים ל{parties.filter(p => p.approved_version !== deal.version).map(p => ROLE_HE[p.role]).join(' ול')}.</span></div>}
@@ -122,8 +121,8 @@ function Vault() {
               <div className="vd-approvals">{parties.map(p => <span key={p.id} className={p.release_ok ? 'ok' : ''}>{p.release_ok ? '✓' : '○'} {ROLE_HE[p.role]}</span>)}</div>
               <div className="actions">
                 {me && !me.release_ok && <button className="btn vault lg" disabled={busy || !unlocked} onClick={() => confirm('לאשר שחרור הכסף למקבל?') && call('vault_release', { p_deal: deal.id }, 'אישרת שחרור')}>{unlocked ? 'אישור שחרור הכסף' : `נפתח בעוד ${timeLeft(deal.release_at)}`}</button>}
-                {me && <button className="btn ghost lg danger" onClick={() => setModal('dispute')}>יש בעיה, פתיחת מחלוקת</button>}
               </div>
+              {me && <p className="vd-links"><button className="link danger" onClick={() => setModal('dispute')}>יש בעיה? פתיחת מחלוקת</button></p>}
             </section>
           )}
 
@@ -135,8 +134,8 @@ function Vault() {
           {deal.resolution && <div className="banner"><span><b>הכרעת הצוות:</b> {deal.resolution}</span></div>}
 
           {/* terms */}
-          <section className="vd-card">
-            <h2>הגדרות העסקה {deal.version > 1 && <small className="muted">· גרסה {deal.version}</small>}</h2>
+          <details className="vd-card vd-fold">
+            <summary><b>פרטי העסקה {deal.version > 1 && <small className="muted">· גרסה {deal.version}</small>}</b><small>{deal.lock_days} ימים בכספת · עמלה: {FEE_PAYER_HE[deal.fee_payer]}</small></summary>
             <dl className="vd-terms">
               <div><dt>על מה</dt><dd>{deal.title}</dd></div>
               {deal.purpose && <div className="wide"><dt>מטרה ופרטים</dt><dd>{deal.purpose}</dd></div>}
@@ -149,19 +148,19 @@ function Vault() {
               {deal.funded_at && <div><dt>הופקד</dt><dd>{dTime(deal.funded_at)}</dd></div>}
             </dl>
             {open && deal.created_by === user.id && <button className="link danger" style={{ marginTop: 10 }} onClick={() => confirm('לבטל את העסקה?') && call('vault_cancel', { p_deal: deal.id }, 'העסקה בוטלה')}>ביטול העסקה</button>}
-          </section>
+          </details>
 
           {/* receipts */}
-          <section className="vd-card">
-            <h2>קבלות ומסמכים</h2>
+          <details className="vd-card vd-fold">
+            <summary><b>קבלות ומסמכים</b><small>{docs.length ? `${docs.length} קבצים` : 'אין עדיין'}</small></summary>
             {docs.length ? <div className="actions">{docs.map(x => <button key={x.id} className="btn ghost sm" onClick={() => openDoc(x.path)}>📎 {x.file_name || 'מסמך'}</button>)}</div> : <p className="muted">עוד לא צורפו קבלות.</p>}
             {me && !['withdrawn', 'cancelled', 'rejected', 'refunded'].includes(deal.status) && <label className="btn ghost" style={{ marginTop: 10, cursor: 'pointer' }}>+ צירוף קבלה<input type="file" accept="image/*,.pdf" onChange={addReceipt} hidden /></label>}
-          </section>
+          </details>
         </div>
 
         <aside className="vd-side">
-          <section className="vd-card">
-            <h2>משתתפים</h2>
+          <details className="vd-card vd-fold">
+            <summary><b>משתתפים</b><small>{parties.map(p => `${p.who?.display_name || 'ממתין'} (${ROLE_HE[p.role]})`).join(' · ')}</small></summary>
             {parties.map(p => (
               <div className="vd-party" key={p.id}>
                 <span className="avatar">{p.who?.avatar_url ? <img src={p.who.avatar_url} alt="" /> : initials(p.who?.display_name || '?')}</span>
@@ -169,11 +168,11 @@ function Vault() {
                 <span className={`chip ${p.approved_version === deal.version ? 'ok' : ''}`}>{p.approved_version === deal.version ? 'אישר' : p.user_id ? 'ממתין' : 'לא הצטרף'}</span>
               </div>
             ))}
-          </section>
-          <section className="vd-card">
-            <h2>היסטוריה</h2>
+          </details>
+          <details className="vd-card vd-fold">
+            <summary><b>היסטוריה</b><small>{events.length} פעולות</small></summary>
             <ul className="vd-log">{events.map(e => <li key={e.id}><b>{e.detail}</b><small>{e.actor?.display_name ? `${e.actor.display_name} · ` : ''}{dTime(e.created_at)}</small></li>)}</ul>
-          </section>
+          </details>
         </aside>
       </div>
 

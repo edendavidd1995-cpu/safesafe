@@ -96,11 +96,13 @@ export function VaultList() {
   const data = useMyVaults();
   const [f, setF] = useState('active');
   if (!data) return <Loading />;
-  const list = data.rows.filter(r => f === 'all' ? true : f === 'active' ? ACTIVE.includes(r.deal.status) : !ACTIVE.includes(r.deal.status));
+  const act = data.rows.filter(r => ACTIVE.includes(r.deal.status)), done = data.rows.filter(r => !ACTIVE.includes(r.deal.status));
+  const list = f === 'active' ? act : done;
   return <>
-    <div className="vh-h"><h1>הכספות שלי</h1><div className="actions" style={{ marginTop: 0 }}><Link href="/join/" className="btn ghost">הצטרפות עם קוד</Link><Link href="/deal/" className="btn vault">+ עסקה חדשה</Link></div></div>
-    <div className="vh-filter">{[['active', 'פעילות'], ['done', 'הסתיימו'], ['all', 'הכול']].map(([k, t]) => <button key={k} aria-pressed={f === k} onClick={() => setF(k)}>{t}</button>)}</div>
-    {list.length ? <div className="vh-cards">{list.map(r => <VaultCard key={r.deal.id} r={r} uid={user.id} />)}</div> : <Empty>אין עסקאות כאן.</Empty>}
+    <h1 className="acc-h1">הכספות שלי</h1>
+    <div className="seg vh-seg" role="group">{[['active', `פעילות (${act.length})`], ['done', `הסתיימו (${done.length})`]].map(([k, t]) => <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>{t}</button>)}</div>
+    {list.length ? <div className="vh-cards">{list.map(r => <VaultCard key={r.deal.id} r={r} uid={user.id} />)}</div> : <Empty>{f === 'active' ? <>אין כספות פעילות. <Link href="/deal/" className="link">לפתוח עסקה חדשה</Link></> : 'אין עסקאות שהסתיימו.'}</Empty>}
+    <p className="vh-join">קיבלתם קוד מהצד השני? <Link href="/join/" className="link">הצטרפות עם קוד</Link></p>
   </>;
 }
 

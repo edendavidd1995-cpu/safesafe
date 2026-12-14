@@ -36,22 +36,14 @@ function Market() {
 
   return (
     <div className="wrap mk">
-      <section className="mk-hero">
-        <div>
-          <span className="h3-kick">קנייה ומכירה בכספת</span>
-          <h1>קונים מאנשים.<br /><em>הכסף מחכה בכספת.</em></h1>
-          <p>חופשה שלא תספיקו לנצל, טלפון, רהיט או כרטיס להופעה. כל מודעה נבדקת על ידי הצוות, וכל תשלום נכנס לכספת עד שהקונה מאשר שקיבל.</p>
-        </div>
-        <div className="mk-hero-act">
-          <Link href="/market/sell/" className="btn vault lg">+ מכירה חדשה</Link>
-          <small className="muted">פרסום חינם · 3% עמלה רק כשנמכר, חצי-חצי</small>
-        </div>
-      </section>
+      <div className="mk-head">
+        <div><h1>קנייה ומכירה</h1><p>כל תשלום עובר דרך הכספת.</p></div>
+        <Link href="/market/sell/" className="mk-sellk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>למכור משהו</Link>
+      </div>
 
       <form className="mk-search" onSubmit={e => { e.preventDefault(); go(cat); }} role="search">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="מה מחפשים? למשל: אילת, אייפון, ספה" aria-label="חיפוש" />
-        <button className="btn vault">חיפוש</button>
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="מה מחפשים? למשל: אילת, אייפון, ספה" aria-label="חיפוש" enterKeyHint="search" type="search" />
       </form>
 
       <nav className="mk-cats" aria-label="קטגוריות">

@@ -70,104 +70,83 @@ export function AppProvider({ children }) {
   );
 }
 
-export function Header() {
-  const { user, profile, stats, isAdmin, unread } = useApp();
-  const path = usePathname() || '/';
-  const on = p => (path === p || path === p + '/' || (p !== '/' && path.startsWith(p))) ? 'page' : undefined;
-  return (
-    <>
-      {!APP && <div className="ledger" role="note">
-        <div className="wrap ledger-in">
-          <span className="ledger-dot" aria-hidden="true" />
-          <span>הכסף משתחרר רק כשכל הצדדים מאשרים</span>
-          <span className="ledger-demo hide-sm">גרסת הדגמה · התשלום מדומה</span>
-        </div>
-      </div>}
-      <header className="top">
-        <div className="wrap top-in">
-          <Link href="/" className="brand" aria-label="SafeSafe, דף הבית"><Mark /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></Link>
-          <nav className="nav" aria-label="ראשי">
-            <Link href="/market/" aria-current={on('/market')}>קנייה ומכירה</Link>
-            <Link href="/#how">איך זה עובד</Link>
-            <Link href="/trust/" aria-current={on('/trust')}>הגנה ושאלות נפוצות</Link>
-            {isAdmin && <Link href="/admin/" aria-current={on('/admin')} className="nav-admin">ניהול</Link>}
-          </nav>
-          <div className="top-end">
-            {!APP && <Link href="/market/" className="top-mk" aria-label="קנייה ומכירה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg></Link>}
-            {!APP && <Link href="/deal/" className="btn btn-sell"><span className="hide-sm">פתיחת</span>עסקה בטוחה</Link>}
-            {user === null || user === undefined
-              ? <Link href="/login/" className="who-login">כניסה</Link>
-              : <>
-                <Link href="/me/?tab=notifications" className="bell" aria-label={unread ? `${unread} התראות חדשות` : 'התראות'}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-                  {unread > 0 && <span className="bell-n">{unread > 9 ? '9+' : unread}</span>}
-                </Link>
-                <Link href="/me/" className="who" aria-current={on('/me')} aria-label="האזור האישי"><span className="avatar">{initials(profile?.display_name)}</span></Link>
-              </>}
-          </div>
-        </div>
-      </header>
-    </>
-  );
-}
+const IC = {
+  home: <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />,
+  bag: <><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path d="M9 8a3 3 0 0 1 6 0" /></>,
+  vault: <><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="12" cy="12" r="4" /></>,
+  user: <><circle cx="12" cy="8.5" r="3.8" /><path d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" /></>,
+  gear: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></>,
+};
+const Ico = ({ n, s = 24 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{IC[n]}</svg>;
+const Plus = ({ s = 26 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
 
-export function Footer() {
-  if (APP) return <TabBar />;
-  return (
-    <>
-    <ChatWidget />
-    <footer className="foot">
-      <div className="wrap foot-in">
-        <div className="foot-brand"><Mark /><div><b dir="ltr">SafeSafe</b><p>הכספת לכל עסקה בין אנשים. הכסף מחכה באמצע עד שכל הצדדים מאשרים.</p></div></div>
-        <div className="foot-cols">
-          <div><h4>עסקאות</h4><Link href="/deal/">עסקה חדשה</Link><Link href="/market/">קנייה ומכירה</Link><Link href="/market/sell/">מכירה חדשה</Link><Link href="/join/">הצטרפות עם קוד</Link><Link href="/me/?tab=vaults">הכספות שלי</Link></div>
-          <div><h4>החשבון</h4><Link href="/me/">האזור האישי</Link><Link href="/me/?tab=activity">פעולות ותנועות</Link><Link href="/me/?tab=profile">חשבון ואימות</Link></div>
-          <div><h4>עזרה</h4><Link href="/#how">איך זה עובד</Link><Link href="/trust/#faq">שאלות נפוצות</Link><Link href="/trust/#disputes">מחלוקות</Link><Link href="/me/?tab=support">צ׳אט תמיכה</Link></div>
-          <div><h4>מידע משפטי</h4><Link href="/terms/">תקנון</Link><Link href="/privacy/">מדיניות פרטיות</Link><Link href="/accessibility/">הצהרת נגישות</Link></div>
-        </div>
-      </div>
-      <div className="wrap foot-legal">
-        <span>אב טיפוס. בגרסה החיה התשלומים יעברו דרך חברת סליקה מורשית שמחזיקה את הכסף בנאמנות.</span>
-        <span className="mono">© 2026 SafeSafe</span>
-      </div>
-    </footer>
-    </>
-  );
-}
-
-const TABS = [
-  ['/', 'בית', <path key="h" d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />],
-  ['/market/', 'קנייה', <><path key="a" d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" /><path key="b" d="M9 8a3 3 0 0 1 6 0" /></>],
-  ['/deal/', 'עסקה', null],
-  ['/me/?tab=vaults', 'כספות', <><rect key="a" x="5" y="4" width="14" height="16" rx="2.5" /><path key="b" d="M9 9h6M9 13h6M9 17h3" /></>],
-  ['/me/?tab=profile', 'החשבון', <><circle key="a" cx="12" cy="9" r="3.6" /><path key="b" d="M5 20c1.2-3.6 4-5.2 7-5.2s5.8 1.6 7 5.2" /></>],
-];
-
-function TabBarInner() {
+// One navigation for the whole site: a side bar on wide screens, a bar at the bottom on phones.
+function useNav() {
+  const { user, unread, isAdmin } = useApp();
   const path = usePathname() || '/';
   const tab = useSearchParams()?.get('tab');
-  const isOn = href => {
-    if (href === '/') return path === '/';
-    if (href === '/me/?tab=vaults') return path.startsWith('/me') && (!tab || tab === 'vaults') || path.startsWith('/vault');
-    if (href === '/me/?tab=profile') return path.startsWith('/me') && tab && tab !== 'vaults';
-    return path.startsWith(href.replace(/\/$/, ''));
-  };
+  const acct = user ? '/me/' : '/login/';
+  const items = [
+    ['/', 'בית', 'home', path === '/'],
+    ['/market/', 'קנייה ומכירה', 'bag', path.startsWith('/market')],
+    ['/deal/', 'עסקה חדשה', 'plus', path.startsWith('/deal')],
+    ['/me/?tab=vaults', 'הכספות שלי', 'vault', (path.startsWith('/me') && (tab === 'vaults' || tab === 'home')) || path.startsWith('/vault') || path.startsWith('/join')],
+    [acct, 'החשבון', 'user', (path.startsWith('/me') && tab !== 'vaults' && tab !== 'home') || /^\/(login|signup|onboarding|reset)/.test(path)],
+  ];
+  return { items, unread: user ? unread : 0, isAdmin, path };
+}
+
+function SideBar() {
+  const { items, unread, isAdmin, path } = useNav();
   return (
-    <nav className="tabbar" aria-label="ניווט ראשי">
-      {TABS.map(([href, label, icon]) => icon === null
-        ? <Link key={href} href={href} className="tb-sell" onClick={tap} aria-current={isOn(href) ? 'page' : undefined}>
-            <span className="tb-plus" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span>
-            <span>{label}</span>
-          </Link>
-        : <Link key={href} href={href} onClick={tap} aria-current={isOn(href) ? 'page' : undefined}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
-            <span>{label}</span>
-          </Link>)}
+    <aside className="sbar" aria-label="ניווט ראשי">
+      <Link href="/" className="brand" aria-label="SafeSafe, דף הבית"><Mark /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></Link>
+      <Link href="/deal/" className="sbar-new" aria-current={items[2][3] ? 'page' : undefined}><Plus s={20} />עסקה חדשה</Link>
+      <nav>
+        {items.filter(x => x[2] !== 'plus').map(([href, t, n, on]) => (
+          <Link key={t} href={href} aria-current={on ? 'page' : undefined}><Ico n={n} />{t}{n === 'user' && unread > 0 && <span className="sbar-n" aria-label={`${unread} התראות חדשות`}>{unread > 9 ? '9+' : unread}</span>}</Link>
+        ))}
+        {isAdmin && <Link href="/admin/" aria-current={path.startsWith('/admin') ? 'page' : undefined}><Ico n="gear" />ניהול</Link>}
+      </nav>
+      <div className="sbar-foot">
+        <Link href="/trust/">הגנה ושאלות נפוצות</Link>
+        <span><Link href="/terms/">תקנון</Link> · <Link href="/privacy/">פרטיות</Link> · <Link href="/accessibility/">נגישות</Link></span>
+        <small>גרסת הדגמה · התשלום מדומה</small>
+      </div>
+    </aside>
+  );
+}
+
+function BottomBar() {
+  const { items, unread } = useNav();
+  return (
+    <nav className="bbar" aria-label="ניווט ראשי">
+      {items.map(([href, t, n, on]) => n === 'plus'
+        ? <Link key={t} href={href} className="bbar-mid" onClick={tap} aria-current={on ? 'page' : undefined}><span><Plus /></span>{t}</Link>
+        : <Link key={t} href={href} onClick={tap} aria-current={on ? 'page' : undefined}><i><Ico n={n} />{n === 'user' && unread > 0 && <b className="bbar-n" aria-label={`${unread} התראות חדשות`}>{unread > 9 ? '9+' : unread}</b>}</i>{t}</Link>)}
     </nav>
   );
 }
 
-function TabBar() { return <Suspense fallback={null}><TabBarInner /></Suspense>; }
+export function Header() {
+  return (
+    <Suspense fallback={null}>
+      <header className="mtop">
+        <Link href="/" className="brand" aria-label="SafeSafe, דף הבית"><Mark size={28} /><span className="brand-word" dir="ltr">Safe<i>Safe</i></span></Link>
+      </header>
+      <SideBar />
+    </Suspense>
+  );
+}
+
+export function Footer() {
+  return (
+    <>
+      {!APP && <ChatWidget />}
+      <Suspense fallback={null}><BottomBar /></Suspense>
+    </>
+  );
+}
 
 function AppLock() {
   const [locked, setLocked] = useState(false);

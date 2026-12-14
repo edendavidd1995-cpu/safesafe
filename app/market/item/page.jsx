@@ -90,7 +90,7 @@ function Item() {
             <div className="mk-sum"><span>מחיר</span><b className="num">{ils(it.price)}</b></div>
             <div className="mk-sum"><span>חצי עמלה (1.5%)</span><b className="num">{ils(fees.payer)}</b></div>
             <div className="mk-sum tot"><span>תפקידו בכספת</span><b className="num">{ils(fees.pays)}</b></div>
-            <button className="btn vault lg block" onClick={buy} disabled={busy}>{busy ? 'פותח עסקה…' : 'קנייה בכספת'}</button>
+            <button className="btn vault lg block mk-buybtn" onClick={buy} disabled={busy}>{busy ? 'פותח עסקה…' : 'קנייה בכספת'}</button><div className="mk-buypad" aria-hidden="true" />
             <small className="muted">הכסף לא מגיע למוכר. הוא נעול בכספת ומשתחרר רק כשאתם מאשרים שקיבלתם.</small>
           </div>}
           {it.status === 'reserved' && !mine && <div className="note">מישהו כבר הפקיד כסף בכספת על הפריט הזה.</div>}

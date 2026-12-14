@@ -22,7 +22,6 @@ export default function Home() {
             <p>הכסף נעול בכספת עד שכולם מאשרים.</p>
             <div className="lp-cta">
               <Link href="/deal/" className="btn lg vault">פתיחת עסקה בטוחה</Link>
-              <Link href="#how" className="btn lg ghost">איך זה עובד</Link>
             </div>
           </div>
           <div className="hm-art" aria-hidden="true">

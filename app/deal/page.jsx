@@ -38,26 +38,28 @@ export default function NewDeal() {
 
   return (
     <div className="wrap nd">
-      <div className="page-head"><span className="kicker">שלב 2 · הקמת עסקה</span><h1>עסקה חדשה בכספת</h1>
-        <p className="muted" style={{ marginTop: 8, maxWidth: '62ch' }}>מגדירים את התנאים, מקבלים קוד וקישור, ושולחים לצד השני. הכסף ייכנס לכספת רק אחרי ששני הצדדים אישרו.</p></div>
+      <div className="page-head"><h1>עסקה חדשה</h1>
+        <p className="muted" style={{ marginTop: 6, maxWidth: '62ch' }}>ממלאים ומקבלים קישור לצד השני. הכסף נכנס לכספת רק אחרי ששני הצדדים אישרו.</p></div>
       <div className="nd-grid">
         <form className="nd-form" onSubmit={submit} noValidate>
-          <fieldset><legend>אני בעסקה</legend><Seg k="my_role" opts={[['payer', 'המשלם (קונה)'], ['payee', 'המקבל (מוכר / נותן שירות)']]} /></fieldset>
-          <fieldset><legend>סוג העסקה</legend><Seg k="deal_type" opts={Object.entries(DEAL_TYPES)} /></fieldset>
+          <fieldset><legend>אני בעסקה</legend><Seg k="my_role" opts={[['payer', 'משלם (קונה)'], ['payee', 'מקבל כסף (מוכר)']]} /></fieldset>
           <div className="field"><label htmlFor="t">על מה העסקה?</label><input id="t" value={f.title} onChange={set('title')} placeholder="למשל: אייפון 15 פרו 256GB שחור" maxLength={120} /></div>
-          <div className="field"><label htmlFor="pu">מטרה ופרטים (מה בדיוק מקבלים, מצב, מועד מסירה)</label><textarea id="pu" value={f.purpose} onChange={set('purpose')} rows={3} maxLength={2000} /></div>
-          <div className="row2">
-            <div className="field"><label htmlFor="a">סכום העסקה (₪)</label><input id="a" type="number" inputMode="numeric" min="50" value={f.amount} onChange={set('amount')} className="num" /></div>
-            <div className="field"><label>זמן בכספת</label>
-              <select value={f.lock_days} onChange={e => setF({ ...f, lock_days: e.target.value })}>{LOCK_OPTIONS.map(d => <option key={d} value={d}>{d} ימים</option>)}<option value="custom">אחר…</option></select>
-              {f.lock_days === 'custom' && <input type="number" min="1" max="365" placeholder="מספר ימים" value={f.custom} onChange={set('custom')} style={{ marginTop: 6 }} />}</div>
-          </div>
-          <fieldset><legend>מי משלם את העמלה (3%)</legend><Seg k="fee_payer" opts={[['payer', 'המשלם'], ['payee', 'המקבל'], ['split', 'חצי-חצי']]} /></fieldset>
-          <label className="chk"><input type="checkbox" checked={f.early_release} onChange={set('early_release')} /><span><b>מותר לשחרר לפני סוף התקופה</b> אם כל הצדדים מאשרים. בלי זה הכסף נעול עד סוף התקופה.</span></label>
-          <label className="chk"><input type="checkbox" checked={f.has_third} onChange={set('has_third')} /><span><b>הוספת צד ג׳ לעסקה</b> (לא חובה). למשל עורך דין, מתווך או ערב. צד ג׳ צריך לאשר את העסקה ואת שחרור הכסף.</span></label>
-          {f.has_third && <div className="field"><label htmlFor="tn">שם צד ג׳ (לתצוגה)</label><input id="tn" value={f.third_name} onChange={set('third_name')} /></div>}
+          <div className="field"><label htmlFor="pu">פרטים <small className="muted">(לא חובה: מה בדיוק מקבלים, מצב, מועד מסירה)</small></label><textarea id="pu" value={f.purpose} onChange={set('purpose')} rows={3} maxLength={2000} /></div>
+          <div className="field"><label htmlFor="a">כמה כסף? (₪)</label><input id="a" type="number" inputMode="numeric" min="50" value={f.amount} onChange={set('amount')} className="num" /></div>
+          <fieldset><legend>כמה זמן הכסף יחכה בכספת?</legend><Seg k="lock_days" opts={[[7, '7 ימים'], [14, '14 ימים'], [30, '30 ימים'], ['custom', 'אחר']]} />
+            {f.lock_days === 'custom' && <input type="number" min="1" max="365" placeholder="מספר ימים (1 עד 365)" value={f.custom} onChange={set('custom')} style={{ marginTop: 8 }} aria-label="מספר ימים" />}</fieldset>
+          <details className="nd-more">
+            <summary>הגדרות נוספות <small>סוג עסקה, עמלה, שחרור מוקדם, צד ג׳</small></summary>
+            <div className="nd-more-in">
+            <fieldset><legend>סוג העסקה</legend><Seg k="deal_type" opts={Object.entries(DEAL_TYPES)} /></fieldset>
+            <fieldset><legend>מי משלם את העמלה (3%)</legend><Seg k="fee_payer" opts={[['payer', 'המשלם'], ['payee', 'המקבל'], ['split', 'חצי-חצי']]} /></fieldset>
+            <label className="chk"><input type="checkbox" checked={f.early_release} onChange={set('early_release')} /><span><b>מותר לשחרר לפני סוף התקופה</b> אם כל הצדדים מאשרים. בלי זה הכסף נעול עד סוף התקופה.</span></label>
+            <label className="chk"><input type="checkbox" checked={f.has_third} onChange={set('has_third')} /><span><b>הוספת צד ג׳ לעסקה</b> (לא חובה). למשל עורך דין, מתווך או ערב. צד ג׳ צריך לאשר את העסקה ואת שחרור הכסף.</span></label>
+            {f.has_third && <div className="field"><label htmlFor="tn">שם צד ג׳ (לתצוגה)</label><input id="tn" value={f.third_name} onChange={set('third_name')} /></div>}
+            </div>
+          </details>
           <div className="err" role="alert">{err}</div>
-          <button className="btn vault lg block" disabled={busy}>{busy ? 'יוצר…' : 'יצירת העסקה וקבלת קוד'}</button>
+          <button className="btn vault lg block" disabled={busy}>{busy ? 'יוצר…' : 'יצירה וקבלת קישור'}</button>
           {!user && <small className="muted">צריך <Link href="/login/?next=/deal/" className="link">להתחבר</Link> ולאמת חשבון לפני יצירת עסקה.</small>}
         </form>
         <aside className="nd-sum">
