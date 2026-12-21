@@ -6,7 +6,7 @@ import { useApp } from './App';
 import { Loading, Empty } from './Bits';
 import { ils, dTime, ago, timeLeft, vaultFees, VAULT_STATUS, ROLE_HE, DEAL_TYPES } from '@/lib/util';
 
-const ICON = { goods: '📦', service: '🔨', deposit: '🏠', loan: '🤝', other: '◎' };
+const ICON = { realestate: '🏢', vehicle: '🚗', b2b: '💼', goods: '📦', service: '🔨', deposit: '🔑', loan: '🤝', other: '◎' };
 const PROGRESS = { invited: 10, negotiating: 25, awaiting_payment: 40, locked: 70, releasing: 85, disputed: 70, released: 95, withdrawn: 100, refunded: 100, cancelled: 0, rejected: 0 };
 const ACTIVE = ['invited', 'negotiating', 'awaiting_payment', 'locked', 'releasing', 'disputed', 'released'];
 

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { sb, errText } from '@/lib/supabase';
 import { useApp } from '@/components/App';
 import { Loading } from '@/components/Bits';
+import { DETAIL_LABELS } from '@/lib/dealTypes';
 import { DEAL_TYPES, FEE_PAYER_HE, ROLE_HE, ils, needsOnboarding } from '@/lib/util';
 
 export default function Page() { return <Suspense fallback={<Loading />}><Join /></Suspense>; }
@@ -61,10 +62,13 @@ function Join() {
           {p.purpose && <p>{p.purpose}</p>}
           <dl className="vd-terms">
             <div><dt>סכום</dt><dd className="num">{ils(p.amount)}</dd></div>
-            <div><dt>זמן בכספת</dt><dd>{p.lock_days} ימים</dd></div>
+            {Object.entries(p.details || {}).map(([k, v]) => <div key={k}><dt>{DETAIL_LABELS[k] || k}</dt><dd>{String(v)}</dd></div>)}
+            {(p.milestones || []).length ? <div><dt>תשלום</dt><dd>{p.milestones.length} שלבים</dd></div> : <div><dt>זמן בכספת</dt><dd>{p.lock_days} ימים</dd></div>}
             <div><dt>עמלה</dt><dd>{p.fee_pct}% · משלם: {FEE_PAYER_HE[p.fee_payer]}</dd></div>
-            <div><dt>שחרור מוקדם</dt><dd>{p.early_release ? 'מותר אם כולם מאשרים' : 'לא'}</dd></div>
+            {!(p.milestones || []).length && <div><dt>שחרור מוקדם</dt><dd>{p.early_release ? 'מותר אם כולם מאשרים' : 'לא'}</dd></div>}
           </dl>
+          {(p.milestones || []).length > 0 && <ol className="join-list">{p.milestones.map((m, i) => <li key={i}><span>{m.t}</span><b className="num">{ils(m.amount)}</b></li>)}</ol>}
+          {(p.conditions || []).length > 0 && <><b style={{ fontSize: 15 }}>הכסף משתחרר רק אחרי:</b><ul className="join-list">{p.conditions.map((c, i) => <li key={i}><span>{c.t}</span></li>)}</ul></>}
           <div className="err" role="alert">{err}</div>
           <div className="actions"><button className="btn vault lg" disabled={busy} onClick={join}>הצטרפות לעסקה</button></div>
           <small className="muted">אחרי ההצטרפות תוכלו לאשר את התנאים, לדחות אותם או להציע שינוי.</small>

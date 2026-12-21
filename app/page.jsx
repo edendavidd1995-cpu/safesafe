@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { TypeGrid } from '@/components/DealType';
+import { HOME_TYPES } from '@/lib/dealTypes';
 
 // Landing page: sober and short. A safe, four steps, three protections. No example deals.
 const I = {
@@ -30,6 +32,12 @@ export default function Home() {
           </div>
         </div>
         <svg className="hm-wave" viewBox="0 0 1280 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 C 260 20, 520 30, 700 62 C 900 100, 1100 70, 1280 28 L1280 200 L0 200 Z" /></svg>
+      </section>
+
+      <section className="wrap hm-sec hm-types">
+        <h2>על מה העסקה?</h2>
+        <p>כספי נאמנות לכל עסקה: הכסף נעול עד שכולם מאשרים.</p>
+        <TypeGrid types={HOME_TYPES} href={k => `/deal/?type=${k}`} />
       </section>
 
       <section className="wrap hm-sec" id="how">

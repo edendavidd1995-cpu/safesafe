@@ -6,6 +6,7 @@ import { sb, errText, uploadDoc } from '@/lib/supabase';
 import { useApp } from '@/components/App';
 import { Loading, Empty } from '@/components/Bits';
 import { SITE } from '@/lib/native';
+import { TYPE_META, DETAIL_LABELS, STAGE_STATUS } from '@/lib/dealTypes';
 import { DEAL_TYPES, FEE_PAYER_HE, ROLE_HE, VAULT_STATUS, PAY_METHODS, LOCK_OPTIONS, vaultFees, timeLeft, ils, dTime, dLong, initials } from '@/lib/util';
 
 export default function Page() { return <Suspense fallback={<Loading />}><Vault /></Suspense>; }
@@ -46,6 +47,11 @@ function Vault() {
   const unlocked = deal.release_at && (new Date(deal.release_at) <= new Date() || deal.early_release);
   const link = `${SITE}/join/?code=${deal.code}`;
   const linkThird = deal.third_code ? `${SITE}/join/?code=${deal.third_code}` : null;
+  const ms = deal.milestones || [], staged = ms.length > 0, conds = deal.conditions || [], det = deal.details || {};
+  const condsOk = conds.every(c => c.done);
+  const closed = ['released', 'withdrawn', 'refunded', 'cancelled', 'rejected'].includes(deal.status);
+  const feeOf = s => deal.amount ? Math.round(fees.payer * s.amount / deal.amount) : 0;
+  const firstUnpaid = ms.findIndex(x => x.status === 'unpaid');
 
   const call = async (fn, args, ok) => {
     setBusy(true); const { error } = await sb.rpc(fn, args); setBusy(false);
@@ -75,8 +81,9 @@ function Vault() {
         </div>
         <div className="vd-bal">
           <small>{['locked', 'releasing', 'disputed', 'released'].includes(deal.status) ? 'יתרה בכספת' : 'סכום העסקה'}</small>
-          <b className="num">{ils(deal.amount)}</b>
-          {deal.status === 'locked' && <small>{timeLeft(deal.release_at) ? <>נפתחת בעוד <b>{timeLeft(deal.release_at)}</b></> : <b>תקופת הנעילה הסתיימה</b>}</small>}
+          <b className="num">{ils(staged && ['locked', 'releasing', 'disputed'].includes(deal.status) ? ms.filter(x => ['locked', 'delivered'].includes(x.status)).reduce((t, x) => t + x.amount, 0) : deal.amount)}</b>
+          {staged && <small>מתוך {ils(deal.amount)} · {ms.filter(x => x.status === 'released').length} מתוך {ms.length} שלבים שוחררו</small>}
+          {deal.status === 'locked' && !staged && <small>{timeLeft(deal.release_at) ? <>נפתחת בעוד <b>{timeLeft(deal.release_at)}</b></> : <b>תקופת הנעילה הסתיימה</b>}</small>}
         </div>
       </div>
 
@@ -107,20 +114,59 @@ function Vault() {
           )}
           {me && open && me.approved_version === deal.version && <div className="banner ok"><span>אישרת את התנאים. ממתינים ל{parties.filter(p => p.approved_version !== deal.version).map(p => ROLE_HE[p.role]).join(' ול')}.</span></div>}
 
-          {deal.status === 'awaiting_payment' && (
+          {deal.status === 'awaiting_payment' && !staged && (
             me?.role === 'payer'
               ? <section className="vd-card vd-act"><h2>הפקדה לכספת</h2><p className="muted">נפתח חשבון כספת <b dir="ltr">{deal.vault_no}</b>. להפקדה: <b className="num">{ils(fees.pays)}</b>{fees.payer ? ` (כולל עמלה ${ils(fees.payer)})` : ''}.</p><button className="btn vault lg" onClick={() => setModal('pay')}>תשלום והפקדה</button></section>
               : <div className="banner"><span>נפתח חשבון כספת <b dir="ltr">{deal.vault_no}</b>. ממתינים שהמשלם יפקיד <b className="num">{ils(fees.pays)}</b>.</span></div>
           )}
 
-          {['locked', 'releasing'].includes(deal.status) && (
+          {staged && (
+            <section className="vd-card vd-stages">
+              <h2>{deal.deal_type === 'b2b' ? 'אבני דרך לתשלום' : 'תשלום בשלבים'}</h2>
+              <p className="muted" style={{ margin: '0 0 6px' }}>כל שלב מופקד לכספת בנפרד, ומשתחרר כשהמשלם מאשר{deal.has_third ? ' יחד עם צד ג׳' : ''}.</p>
+              {ms.map((s, i) => {
+                const [t, tone] = STAGE_STATUS[s.status] || [s.status, ''];
+                const live = ['awaiting_payment', 'locked', 'releasing'].includes(deal.status);
+                const canFund = me?.role === 'payer' && s.status === 'unpaid' && i === firstUnpaid && live;
+                const canDeliver = me?.role === 'payee' && s.status === 'locked' && ['locked', 'releasing'].includes(deal.status);
+                const canRelease = me && ['payer', 'third'].includes(me.role) && ['locked', 'delivered'].includes(s.status) && !(s.ok || []).includes(me.role) && ['locked', 'releasing'].includes(deal.status);
+                return (
+                  <div className={`vd-stage ${s.status}`} key={i}>
+                    <div className="vd-stage-h"><b>{i + 1}. {s.t}</b><b className="num">{ils(s.amount)}</b></div>
+                    <div className="vd-stage-m"><span className={`chip ${tone}`}>{t}</span>{(s.ok || []).length > 0 && s.status !== 'released' && <small>אישרו: {s.ok.map(r => ROLE_HE[r]).join(', ')}</small>}</div>
+                    {(canFund || canDeliver || canRelease) && <div className="actions">
+                      {canFund && <button className="btn vault" onClick={() => setModal(`stage-${i}`)}>הפקדת השלב · {ils(s.amount + feeOf(s))}</button>}
+                      {canDeliver && <button className="btn ghost" disabled={busy} onClick={() => confirm('לסמן שהשלב הזה נמסר?') && call('vault_stage', { p_deal: deal.id, p_idx: i, p_action: 'deliver' }, 'סומן שהשלב נמסר')}>סימנתי שמסרתי</button>}
+                      {canRelease && <button className="btn vault" disabled={busy} onClick={() => confirm(`לשחרר ${ils(s.amount)} למקבל?`) && call('vault_stage', { p_deal: deal.id, p_idx: i, p_action: 'release' }, 'אישרת את שחרור השלב')}>אישור שחרור השלב</button>}
+                    </div>}
+                  </div>
+                );
+              })}
+              {me && ['locked', 'releasing'].includes(deal.status) && <p className="vd-links"><button className="link danger" onClick={() => setModal('dispute')}>יש בעיה? פתיחת מחלוקת</button></p>}
+            </section>
+          )}
+
+          {!staged && conds.length > 0 && (
+            <section className="vd-card vd-conds">
+              <h2>הכסף משתחרר רק אחרי</h2>
+              {conds.map((c, i) => (
+                <label key={i} className={`vd-cond${c.done ? ' done' : ''}`}>
+                  <input type="checkbox" checked={!!c.done} disabled={!me || closed || busy} onChange={e => call('vault_condition', { p_deal: deal.id, p_idx: i, p_done: e.target.checked }, e.target.checked ? 'סומן שהתנאי התקיים' : 'הסימון בוטל')} />
+                  <span>{c.t}{c.done && c.by && <small> · סימן: {ROLE_HE[c.by]}</small>}</span>
+                </label>
+              ))}
+              {!condsOk && !closed && <small className="muted">כל צד יכול לסמן תנאי כשהוא מתקיים. אי אפשר לשחרר את הכסף לפני שכולם מסומנים.</small>}
+            </section>
+          )}
+
+          {['locked', 'releasing'].includes(deal.status) && !staged && (
             <section className="vd-card vd-locked">
               <div className="vd-lock-ico" aria-hidden="true">🔒</div>
               <h2>הכסף נעול בכספת</h2>
               <p className="muted">אף אחד לא יכול לגעת בכסף{deal.early_release ? ', אלא אם כל הצדדים מאשרים שחרור מוקדם.' : ' עד סוף התקופה.'} {deal.release_at && <>מועד פתיחה: <b>{dLong(deal.release_at)}</b>.</>}</p>
               <div className="vd-approvals">{parties.map(p => <span key={p.id} className={p.release_ok ? 'ok' : ''}>{p.release_ok ? '✓' : '○'} {ROLE_HE[p.role]}</span>)}</div>
               <div className="actions">
-                {me && !me.release_ok && <button className="btn vault lg" disabled={busy || !unlocked} onClick={() => confirm('לאשר שחרור הכסף למקבל?') && call('vault_release', { p_deal: deal.id }, 'אישרת שחרור')}>{unlocked ? 'אישור שחרור הכסף' : `נפתח בעוד ${timeLeft(deal.release_at)}`}</button>}
+                {me && !me.release_ok && <button className="btn vault lg" disabled={busy || !unlocked || !condsOk} onClick={() => confirm('לאשר שחרור הכסף למקבל?') && call('vault_release', { p_deal: deal.id }, 'אישרת שחרור')}>{!unlocked ? `נפתח בעוד ${timeLeft(deal.release_at)}` : !condsOk ? 'קודם מסמנים את כל התנאים' : 'אישור שחרור הכסף'}</button>}
               </div>
               {me && <p className="vd-links"><button className="link danger" onClick={() => setModal('dispute')}>יש בעיה? פתיחת מחלוקת</button></p>}
             </section>
@@ -135,16 +181,17 @@ function Vault() {
 
           {/* terms */}
           <details className="vd-card vd-fold">
-            <summary><b>פרטי העסקה {deal.version > 1 && <small className="muted">· גרסה {deal.version}</small>}</b><small>{deal.lock_days} ימים בכספת · עמלה: {FEE_PAYER_HE[deal.fee_payer]}</small></summary>
+            <summary><b>פרטי העסקה {deal.version > 1 && <small className="muted">· גרסה {deal.version}</small>}</b><small>{staged ? `${ms.length} שלבים` : `${deal.lock_days} ימים בכספת`} · עמלה: {FEE_PAYER_HE[deal.fee_payer]}</small></summary>
             <dl className="vd-terms">
-              <div><dt>על מה</dt><dd>{deal.title}</dd></div>
+              <div><dt>{deal.deal_type === 'realestate' ? 'הנכס' : deal.deal_type === 'vehicle' ? 'הרכב' : 'על מה'}</dt><dd>{deal.title}</dd></div>
+              {Object.entries(det).map(([k, v]) => <div key={k}><dt>{DETAIL_LABELS[k] || k}</dt><dd dir={k === 'plate' || k.endsWith('_id') ? 'ltr' : undefined}>{String(v)}</dd></div>)}
               {deal.purpose && <div className="wide"><dt>מטרה ופרטים</dt><dd>{deal.purpose}</dd></div>}
               <div><dt>סכום</dt><dd className="num">{ils(deal.amount)}</dd></div>
-              <div><dt>זמן בכספת</dt><dd>{deal.lock_days} ימים</dd></div>
+              {staged ? <div><dt>תשלום</dt><dd>{ms.length} שלבים</dd></div> : <div><dt>זמן בכספת</dt><dd>{deal.lock_days} ימים</dd></div>}
               <div><dt>עמלה ({deal.fee_pct}%)</dt><dd>{ils(fees.total)} · משלם: {FEE_PAYER_HE[deal.fee_payer]}</dd></div>
               <div><dt>המשלם מפקיד</dt><dd className="num">{ils(fees.pays)}</dd></div>
               <div><dt>המקבל מקבל</dt><dd className="num">{ils(fees.gets)}</dd></div>
-              <div><dt>שחרור מוקדם</dt><dd>{deal.early_release ? 'מותר אם כולם מאשרים' : 'לא, נעול עד סוף התקופה'}</dd></div>
+              {!staged && <div><dt>שחרור מוקדם</dt><dd>{deal.early_release ? 'מותר אם כולם מאשרים' : 'לא, נעול עד סוף התקופה'}</dd></div>}
               {deal.funded_at && <div><dt>הופקד</dt><dd>{dTime(deal.funded_at)}</dd></div>}
             </dl>
             {open && deal.created_by === user.id && <button className="link danger" style={{ marginTop: 10 }} onClick={() => confirm('לבטל את העסקה?') && call('vault_cancel', { p_deal: deal.id }, 'העסקה בוטלה')}>ביטול העסקה</button>}
@@ -177,6 +224,7 @@ function Vault() {
       </div>
 
       {modal === 'pay' && <PayModal amount={fees.pays} busy={busy} onClose={() => setModal(null)} onPay={m => call('vault_fund', { p_deal: deal.id, p_method: m }, 'הכסף הופקד ונעול בכספת')} />}
+      {modal?.startsWith?.('stage-') && (() => { const i = +modal.slice(6), s = ms[i]; return s ? <PayModal amount={s.amount + feeOf(s)} title={`הפקדת שלב ${i + 1}: ${s.t}`} busy={busy} onClose={() => setModal(null)} onPay={m => call('vault_stage', { p_deal: deal.id, p_idx: i, p_action: 'fund', p_method: m }, 'השלב הופקד וננעל בכספת')} /> : null; })()}
       {modal === 'edit' && <EditModal deal={deal} busy={busy} onClose={() => setModal(null)} onSave={ch => call('vault_respond', { p_deal: deal.id, p_action: 'update', p_changes: ch }, 'השינוי נשלח לאישור')} />}
       {modal === 'dispute' && <TextModal title="פתיחת מחלוקת" label="מה הבעיה?" cta="פתיחת מחלוקת" busy={busy} onClose={() => setModal(null)} onSend={t => call('vault_dispute', { p_deal: deal.id, p_reason: t }, 'המחלוקת נפתחה')} />}
       {modal === 'withdraw' && <WithdrawModal amount={fees.gets} busy={busy} onClose={() => setModal(null)} onSend={m => call('vault_withdraw', { p_deal: deal.id, p_method: m }, 'בקשת המשיכה נשלחה')} />}
@@ -188,10 +236,10 @@ function Modal({ title, onClose, children }) {
   return <div className="modal-bg" onClick={onClose}><div className="modal" role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()}><div className="modal-head"><h2>{title}</h2><button className="link" onClick={onClose} aria-label="סגירה">✕</button></div>{children}</div></div>;
 }
 
-function PayModal({ amount, busy, onClose, onPay }) {
+function PayModal({ amount, title, busy, onClose, onPay }) {
   const [m, setM] = useState('card');
   return (
-    <Modal title="תשלום והפקדה לכספת" onClose={onClose}>
+    <Modal title={title || 'תשלום והפקדה לכספת'} onClose={onClose}>
       <p className="muted">סכום להפקדה: <b className="num">{ils(amount)}</b></p>
       <div className="pay-grid">{PAY_METHODS.map(([k, t, live]) => (
         <button key={k} type="button" className="pay-opt" aria-pressed={m === k} disabled={!live} onClick={() => setM(k)}>{t}{!live && <small>בקרוב</small>}</button>
@@ -210,10 +258,10 @@ function EditModal({ deal, busy, onClose, onSave }) {
       <div className="stack" style={{ gap: 10 }}>
         <div className="field"><label>על מה העסקה</label><input value={f.title} onChange={set('title')} /></div>
         <div className="field"><label>פרטים</label><textarea rows={3} value={f.purpose} onChange={set('purpose')} /></div>
-        <div className="row2">
+        {!(deal.milestones || []).length && <div className="row2">
           <div className="field"><label>סכום (₪)</label><input type="number" value={f.amount} onChange={set('amount')} /></div>
           <div className="field"><label>ימים בכספת</label><select value={f.lock_days} onChange={set('lock_days')}>{[...new Set([...LOCK_OPTIONS, deal.lock_days])].sort((a, b) => a - b).map(x => <option key={x} value={x}>{x} ימים</option>)}</select></div>
-        </div>
+        </div>}
         <div className="field"><label>מי משלם עמלה</label><select value={f.fee_payer} onChange={set('fee_payer')}>{Object.entries(FEE_PAYER_HE).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div>
         <label className="chk"><input type="checkbox" checked={f.early_release} onChange={set('early_release')} /><span>מותר לשחרר לפני סוף התקופה</span></label>
         <button className="btn vault lg block" disabled={busy} onClick={() => onSave({ ...f, amount: +f.amount, lock_days: +f.lock_days })}>שליחת ההצעה</button>
