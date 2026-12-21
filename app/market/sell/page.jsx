@@ -7,7 +7,7 @@ import { useApp } from '@/components/App';
 import { Loading } from '@/components/Bits';
 import { CatIcon } from '@/components/Market';
 import { MCATS, CONDITION_HE, DELIVERY_HE, photoUrl } from '@/lib/market';
-import { ils, vaultFees, feePct, needsOnboarding } from '@/lib/util';
+import { ils, vaultFees, feePct, fmtPct, needsOnboarding } from '@/lib/util';
 
 const TIPS = {
   vacation: 'כתבו מה בדיוק כלול: חדר, ארוחות, טיסות, העברות. למה אתם מוכרים, ואיך מתבצע שינוי השם מול המלון או הסוכן.',
@@ -138,7 +138,7 @@ function Sell() {
             </div>
             <fieldset><legend>איך הפריט נמסר</legend><div className="seg">{Object.entries(DELIVERY_HE).map(([k, t]) => <button type="button" key={k} aria-pressed={f.delivery.includes(k)} onClick={() => toggleDel(k)}>{t}</button>)}</div></fieldset>
             <div className="field"><label htmlFor="ct">עיר{f.delivery.includes('pickup') ? '' : ' · לא חובה'}</label><input id="ct" value={f.city} onChange={set('city')} maxLength={60} /></div>
-            {+f.price >= 10 && <div className="mk-net"><span>מחיר <b className="num">{ils(+f.price)}</b></span><span>חצי עמלה ({feePct(f.price) / 2}%) <b className="num">−{ils(fees.payee)}</b></span><span>תקבלו <b className="num">{ils(fees.gets)}</b></span></div>}
+            {+f.price >= 10 && <div className="mk-net"><span>מחיר <b className="num">{ils(+f.price)}</b></span><span>חצי עמלה ({fmtPct(feePct(f.price) / 2)}%) <b className="num">−{ils(fees.payee)}</b></span><span>תקבלו <b className="num">{ils(fees.gets)}</b></span></div>}
           </section>
 
           <section><h2><i>6</i>הצהרות</h2>

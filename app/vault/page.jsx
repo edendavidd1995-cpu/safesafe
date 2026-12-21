@@ -7,7 +7,7 @@ import { useApp } from '@/components/App';
 import { Loading, Empty } from '@/components/Bits';
 import { SITE } from '@/lib/native';
 import { TYPE_META, DETAIL_LABELS, STAGE_STATUS } from '@/lib/dealTypes';
-import { DEAL_TYPES, FEE_PAYER_HE, ROLE_HE, VAULT_STATUS, PAY_METHODS, LOCK_OPTIONS, vaultFees, timeLeft, ils, dTime, dLong, initials } from '@/lib/util';
+import { DEAL_TYPES, FEE_PAYER_HE, ROLE_HE, VAULT_STATUS, PAY_METHODS, LOCK_OPTIONS, vaultFees, fmtPct, timeLeft, ils, dTime, dLong, initials } from '@/lib/util';
 
 export default function Page() { return <Suspense fallback={<Loading />}><Vault /></Suspense>; }
 
@@ -188,7 +188,7 @@ function Vault() {
               {deal.purpose && <div className="wide"><dt>מטרה ופרטים</dt><dd>{deal.purpose}</dd></div>}
               <div><dt>סכום</dt><dd className="num">{ils(deal.amount)}</dd></div>
               {staged ? <div><dt>תשלום</dt><dd>{ms.length} שלבים</dd></div> : <div><dt>זמן בכספת</dt><dd>{deal.lock_days} ימים</dd></div>}
-              <div><dt>עמלה ({+deal.fee_pct}%)</dt><dd>{ils(fees.total)} · משלם: {FEE_PAYER_HE[deal.fee_payer]}</dd></div>
+              <div><dt>עמלה ({fmtPct(deal.fee_pct)}%)</dt><dd>{ils(fees.total)} · משלם: {FEE_PAYER_HE[deal.fee_payer]}</dd></div>
               <div><dt>המשלם מפקיד</dt><dd className="num">{ils(fees.pays)}</dd></div>
               <div><dt>המקבל מקבל</dt><dd className="num">{ils(fees.gets)}</dd></div>
               {!staged && <div><dt>שחרור מוקדם</dt><dd>{deal.early_release ? 'מותר אם כולם מאשרים' : 'לא, נעול עד סוף התקופה'}</dd></div>}

@@ -6,6 +6,7 @@ import { sb, errText } from '@/lib/supabase';
 import { useApp } from '@/components/App';
 import { Loading } from '@/components/Bits';
 import { DETAIL_LABELS } from '@/lib/dealTypes';
+import { fmtPct } from '@/lib/util';
 import { DEAL_TYPES, FEE_PAYER_HE, ROLE_HE, ils, needsOnboarding } from '@/lib/util';
 
 export default function Page() { return <Suspense fallback={<Loading />}><Join /></Suspense>; }
@@ -64,7 +65,7 @@ function Join() {
             <div><dt>סכום</dt><dd className="num">{ils(p.amount)}</dd></div>
             {Object.entries(p.details || {}).map(([k, v]) => <div key={k}><dt>{DETAIL_LABELS[k] || k}</dt><dd>{String(v)}</dd></div>)}
             {(p.milestones || []).length ? <div><dt>תשלום</dt><dd>{p.milestones.length} שלבים</dd></div> : <div><dt>זמן בכספת</dt><dd>{p.lock_days} ימים</dd></div>}
-            <div><dt>עמלה</dt><dd>{+p.fee_pct}% · משלם: {FEE_PAYER_HE[p.fee_payer]}</dd></div>
+            <div><dt>עמלה</dt><dd>{fmtPct(p.fee_pct)}% · משלם: {FEE_PAYER_HE[p.fee_payer]}</dd></div>
             {!(p.milestones || []).length && <div><dt>שחרור מוקדם</dt><dd>{p.early_release ? 'מותר אם כולם מאשרים' : 'לא'}</dd></div>}
           </dl>
           {(p.milestones || []).length > 0 && <ol className="join-list">{p.milestones.map((m, i) => <li key={i}><span>{m.t}</span><b className="num">{ils(m.amount)}</b></li>)}</ol>}

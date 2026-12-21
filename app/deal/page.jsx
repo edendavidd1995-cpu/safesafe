@@ -6,7 +6,7 @@ import { sb, errText } from '@/lib/supabase';
 import { useApp } from '@/components/App';
 import { Loading } from '@/components/Bits';
 import { TypeGrid, TypeIcon } from '@/components/DealType';
-import { FEE_PAYER_HE, FEE_TIERS_HE, vaultFees, feePct, ils, needsOnboarding } from '@/lib/util';
+import { FEE_PAYER_HE, FEE_TIERS_HE, vaultFees, feePct, fmtPct, ils, needsOnboarding } from '@/lib/util';
 import { TYPE_META, PICK_TYPES, DETAIL_FIELDS, TITLE_LABEL, DEFAULT_STAGES, DEFAULT_CONDITIONS, splitStages } from '@/lib/dealTypes';
 
 export default function Page() { return <Suspense fallback={<Loading />}><NewDeal /></Suspense>; }
@@ -126,7 +126,7 @@ function DealForm({ type }) {
             <summary>הגדרות נוספות <small>{staged ? 'פרטים, עמלה, צד ג׳' : 'פרטים, עמלה, תנאים, שחרור מוקדם, צד ג׳'}</small></summary>
             <div className="nd-more-in">
               <div className="field"><label htmlFor="pu">פרטים <small className="muted">(לא חובה)</small></label><textarea id="pu" value={f.purpose} onChange={set('purpose')} rows={3} maxLength={2000} placeholder={type === 'realestate' ? 'למשל: מועד מסירה, מה כלול בעסקה' : 'מה בדיוק מקבלים, מצב, מועד מסירה'} /></div>
-              <fieldset><legend>מי משלם את העמלה ({pct}%)</legend><Seg k="fee_payer" opts={[['payer', 'המשלם'], ['payee', 'המקבל'], ['split', 'חצי-חצי']]} /></fieldset>
+              <fieldset><legend>מי משלם את העמלה</legend><Seg k="fee_payer" opts={[['payer', 'המשלם'], ['payee', 'המקבל'], ['split', 'חצי-חצי']]} /></fieldset>
               {!staged && conds.length === 0 && type !== 'vehicle' && <button type="button" className="link" style={{ justifySelf: 'start' }} onClick={() => setConds([''])}>+ הוספת תנאי לשחרור הכסף</button>}
               {!staged && <label className="chk"><input type="checkbox" checked={f.early_release} onChange={set('early_release')} /><span><b>מותר לשחרר לפני סוף התקופה</b> אם כל הצדדים מאשרים. בלי זה הכסף נעול עד סוף התקופה.</span></label>}
               <label className="chk"><input type="checkbox" checked={f.has_third} onChange={set('has_third')} /><span><b>הוספת צד ג׳ לעסקה</b> (לא חובה). למשל עורך דין, מתווך או רואה חשבון. צד ג׳ צריך לאשר את העסקה ואת שחרור הכסף.</span></label>
@@ -141,13 +141,13 @@ function DealForm({ type }) {
           <b className="nd-sum-t">סיכום</b>
           <div><span>סוג העסקה</span><b>{meta.he}</b></div>
           <div><span>סכום העסקה</span><b className="num">{ils(+f.amount || 0)}</b></div>
-          <div><span>עמלת SafeSafe ({pct}%)</span><b className="num">{ils(fees.total)}</b></div>
+          <div><span>עמלת SafeSafe ({fmtPct(pct)}%)</span><b className="num">{ils(fees.total)}</b></div>
           <div><span>מי משלם עמלה</span><b>{FEE_PAYER_HE[f.fee_payer]}</b></div>
           <hr />
           <div><span>המשלם מפקיד</span><b className="num">{ils(fees.pays)}</b></div>
           <div><span>המקבל מקבל</span><b className="num">{ils(fees.gets)}</b></div>
           {staged ? <div><span>תשלום</span><b>{stages.length} שלבים</b></div> : <div><span>הכסף נעול</span><b>{days || '—'} ימים</b></div>}
-          <p className="muted nd-tiers">העמלה יורדת ככל שהעסקה גדלה: {FEE_TIERS_HE}.</p>
+          <p className="muted nd-tiers">העמלה מחושבת במדרגות: {FEE_TIERS_HE}.</p>
           <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>{type === 'realestate' ? 'חוזה המכר, קבלות ומסמכים מצרפים בעמוד העסקה, אחרי שהיא נוצרת.' : 'קבלות ומסמכים מצרפים בעמוד העסקה, אחרי שהיא נוצרת.'}</p>
         </aside>
       </div>

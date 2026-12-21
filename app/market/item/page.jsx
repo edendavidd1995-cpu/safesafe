@@ -7,7 +7,7 @@ import { useApp } from '@/components/App';
 import { Loading, Empty } from '@/components/Bits';
 import { CatIcon, ItemPhoto } from '@/components/Market';
 import { MCATS, CONDITION_HE, DELIVERY_HE, ITEM_STATUS, saving, fieldValue, photoUrl } from '@/lib/market';
-import { ils, initials, memberSince, vaultFees, feePct, needsOnboarding } from '@/lib/util';
+import { ils, initials, memberSince, vaultFees, feePct, fmtPct, needsOnboarding } from '@/lib/util';
 
 export default function Page() { return <Suspense fallback={<Loading />}><Item /></Suspense>; }
 
@@ -88,7 +88,7 @@ function Item() {
               <select id="ld" value={days} onChange={e => setDays(e.target.value)}>{[3, 7, 14, 30, 60, 90].map(d => <option key={d} value={d}>{d} ימים</option>)}</select>
               <small className="hint">{it.category === 'vacation' || it.category === 'tickets' ? 'כדאי לבחור תקופה שנגמרת אחרי מועד החופשה או האירוע.' : 'מספיק זמן לקבל את הפריט ולבדוק אותו.'}</small></div>
             <div className="mk-sum"><span>מחיר</span><b className="num">{ils(it.price)}</b></div>
-            <div className="mk-sum"><span>חצי עמלה ({feePct(it.price) / 2}%)</span><b className="num">{ils(fees.payer)}</b></div>
+            <div className="mk-sum"><span>חצי עמלה ({fmtPct(feePct(it.price) / 2)}%)</span><b className="num">{ils(fees.payer)}</b></div>
             <div className="mk-sum tot"><span>תפקידו בכספת</span><b className="num">{ils(fees.pays)}</b></div>
             <button className="btn vault lg block mk-buybtn" onClick={buy} disabled={busy}>{busy ? 'פותח עסקה…' : 'קנייה בכספת'}</button><div className="mk-buypad" aria-hidden="true" />
             <small className="muted">הכסף לא מגיע למוכר. הוא נעול בכספת ומשתחרר רק כשאתם מאשרים שקיבלתם.</small>
