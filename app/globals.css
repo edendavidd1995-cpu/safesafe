@@ -1263,3 +1263,4 @@ html.app .toasts{bottom:calc(96px + env(safe-area-inset-bottom))}
 .join-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .join-list li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:#F7FAFC;border:1px solid #E6ECF2;border-radius:10px}
 ol.join-list{counter-reset:s}ol.join-list li span::before{counter-increment:s;content:counter(s) ". ";font-weight:700;color:#3D6A96}
+.nd-tiers{font-size:12.5px;margin-top:8px;line-height:1.5}

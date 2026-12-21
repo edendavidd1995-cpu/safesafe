@@ -188,7 +188,7 @@ function Vault() {
               {deal.purpose && <div className="wide"><dt>מטרה ופרטים</dt><dd>{deal.purpose}</dd></div>}
               <div><dt>סכום</dt><dd className="num">{ils(deal.amount)}</dd></div>
               {staged ? <div><dt>תשלום</dt><dd>{ms.length} שלבים</dd></div> : <div><dt>זמן בכספת</dt><dd>{deal.lock_days} ימים</dd></div>}
-              <div><dt>עמלה ({deal.fee_pct}%)</dt><dd>{ils(fees.total)} · משלם: {FEE_PAYER_HE[deal.fee_payer]}</dd></div>
+              <div><dt>עמלה ({+deal.fee_pct}%)</dt><dd>{ils(fees.total)} · משלם: {FEE_PAYER_HE[deal.fee_payer]}</dd></div>
               <div><dt>המשלם מפקיד</dt><dd className="num">{ils(fees.pays)}</dd></div>
               <div><dt>המקבל מקבל</dt><dd className="num">{ils(fees.gets)}</dd></div>
               {!staged && <div><dt>שחרור מוקדם</dt><dd>{deal.early_release ? 'מותר אם כולם מאשרים' : 'לא, נעול עד סוף התקופה'}</dd></div>}
